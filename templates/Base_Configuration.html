@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>基础管理</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --sidebar-bg: #1a1a1a;
+      --sidebar-hover: #2a2a2a;
+      --sidebar-active: #4CAF50;
+      --sidebar-submenu-active: #3b8d3e;
+      --main-bg: #0F172A;
+      --text-light: #ffffff;
+      --border-color: #333;
+    }
+
+    body {
+      font-family: 'Microsoft YaHei', sans-serif;
+      background-color: white;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 侧边栏样式 */
+    .sidebar {
+      height: 100vh;
+      background-color: var(--sidebar-bg);
+      color: var(--text-light);
+      box-shadow: 2px 0 5px rgba(0,0,0,0.2);
+      overflow-y: auto;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 250px;
+      z-index: 100;
+    }
+
+    .sidebar-header {
+      padding: 15px;
+      text-align: center;
+      border-bottom: 1px solid var(--border-color);
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .sidebar-menu > li {
+      padding: 10px 15px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: background-color 0.3s;
+      position: relative;
+    }
+
+    .sidebar-menu > li:hover {
+      background-color: var(--sidebar-hover);
+    }
+
+    .sidebar-menu > li.active {
+      background-color: var(--sidebar-active);
+      color: var(--text-light);
+    }
+
+    .sidebar-menu li i {
+      margin-right: 10px;
+      width: 20px;
+      text-align: center;
+    }
+
+    /* 子菜单样式 */
+    .submenu {
+      display: none;
+      padding-left: 0;
+      background-color: var(--sidebar-hover);
+      list-style: none;
+    }
+
+    .submenu li {
+      padding: 8px 15px 8px 30px;
+      font-size: 0.9rem;
+      border-bottom: none;
+      cursor: pointer;
+    }
+
+    .submenu li:hover {
+      background-color: #3a3a3a;
+    }
+
+    .submenu li.active {
+      background-color: var(--sidebar-submenu-active);
+    }
+
+    .submenu li i {
+      margin-right: 8px;
+    }
+
+    /* 主内容区样式 */
+    .main-content {
+      margin-left: 250px;
+      height: 100vh;
+      overflow-y: hidden;
+      padding: 0;
+      background-color: var(--main-bg);
+      color: var(--text-light);
+    }
+
+    .content-section {
+      height: 100%;
+      display: none;
+    }
+
+    .content-section.active {
+      display: block;
+    }
+
+    .content-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* 展开图标 */
+    .menu-toggle {
+      float: right;
+      transition: transform 0.3s;
+    }
+
+    .menu-toggle.rotated {
+      transform: rotate(90deg);
+    }
+  </style>
+</head>
+<body>
+  <!-- 侧边栏 -->
+  <div class="sidebar">
+    <ul class="sidebar-menu">
+      <li class="menu-item has-submenu" data_submenu="baseDataSubMenu">
+        <i class="fas fa-database"></i> 基础数据管理
+        <i class="fas fa-chevron-right menu-toggle"></i>
+        <ul class="submenu" id="baseDataSubMenu">
+          <li onclick="showContent('projectContent'); event.stopPropagation();" data-menu="projectContent"><i class="fas fa-folder"></i> 项目管理</li>
+          <li onclick="showContent('pc_infoContent'); event.stopPropagation();" data-menu="pc_infoContent"><i class="fas fa-server"></i> 服务器信息</li>
+          <li onclick="showContent('droneContent'); event.stopPropagation();" data-menu="droneContent"><i class="fas fa-robot"></i> 无人机信息</li>
+          <li onclick="showContent('airportManagementContent'); event.stopPropagation();" data-menu="airportManagementContent"><i class="fas fa-helicopter"></i> 机场信息</li>
+          <li onclick="showContent('deviceInfoContent'); event.stopPropagation();" data-menu="deviceInfoContent"><i class="fas fa-running"></i> 项目设备管理</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <!-- 主内容区 -->
+  <div class="main-content">
+    <div id="airportManagementContent" class="content-section">
+      <iframe id="airportManagementIframe" src="/Base_airport.html" class="content-iframe"></iframe>
+    </div>
+    <div id="pc_infoContent" class="content-section">
+      <iframe id="pc_infoIframe" src="/Base_pc_info.html" class="content-iframe"></iframe>
+    </div>
+    <div id="droneContent" class="content-section">
+      <iframe id="droneIframe" src="/Base_drone.html" class="content-iframe"></iframe>
+    </div>
+    <div id="projectContent" class="content-section">
+      <iframe id="projectIframe" src="/Base_Projection.html" class="content-iframe"></iframe>
+    </div>
+    <div id="deviceInfoContent" class="content-section">
+      <iframe id="deviceInfoIframe" src="/Base_device.html" class="content-iframe"></iframe>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', function() {
+      // 默认显示第一个内容区
+      showContent('projectContent');
+      
+      // 为具有子菜单的菜单项添加点击事件
+      document.querySelectorAll('.menu-item.has-submenu').forEach(item => {
+        item.addEventListener('click', function(e) {
+          // 阻止事件冒泡
+          e.stopPropagation();
+          
+          const submenuId = this.getAttribute('data_submenu');
+          const submenu = document.getElementById(submenuId);
+          const toggleIcon = this.querySelector('.menu-toggle');
+          
+          // 切换子菜单显示状态（仅影响当前菜单）
+          if (submenu.style.display === 'block') {
+            submenu.style.display = 'none';
+            toggleIcon.classList.remove('rotated');
+          } else {
+            // 显示当前子菜单（不影响其他菜单）
+            submenu.style.display = 'block';
+            toggleIcon.classList.add('rotated');
+          }
+        });
+      });
+      
+      // 点击菜单以外的区域才隐藏子菜单
+      document.addEventListener('click', function(e) {
+        // 检查点击是否在菜单项内部
+        if (!e.target.closest('.sidebar')) {
+          document.querySelectorAll('.submenu').forEach(sub => {
+            sub.style.display = 'none';
+          });
+          document.querySelectorAll('.menu-toggle').forEach(icon => {
+            icon.classList.remove('rotated');
+          });
+        }
+      });
+    });
+
+    // 显示指定内容部分
+    function showContent(contentId) {
+      // 隐藏所有内容区
+      document.querySelectorAll('.content-section').forEach(section => {
+        section.classList.remove('active');
+      });
+
+      // 显示指定内容区
+      const targetSection = document.getElementById(contentId);
+      if (targetSection) {
+        targetSection.classList.add('active');
+      }
+      
+      // 更新菜单激活状态
+      updateMenuActiveState(contentId);
+    }
+    
+    // 更新菜单激活状态
+    function updateMenuActiveState(activeId) {
+      // 移除所有激活状态
+      document.querySelectorAll('.sidebar-menu li').forEach(li => {
+        li.classList.remove('active');
+      });
+      
+      // 根据当前内容区激活对应菜单项
+      switch(activeId) {
+        case 'projectContent':
+
+          document.querySelector('[data-menu="projectContent"]').classList.add('active');
+          break;
+        case 'pc_infoContent':
+
+          document.querySelector('[data-menu="pc_infoContent"]').classList.add('active');
+          break;
+        case 'droneContent':
+
+          document.querySelector('[data-menu="droneContent"]').classList.add('active');
+          break;
+        case 'airportManagementContent':
+
+          document.querySelector('[data-menu="airportManagementContent"]').classList.add('active');
+          break;
+        case 'deviceInfoContent':
+
+          document.querySelector('[data-menu="deviceInfoContent"]').classList.add('active');
+          break;
+      }
+    }
+
+    // 监听来自iframe的消息
+    window.addEventListener('message', function(event) {
+      // 检查消息类型
+      if (event.data && event.data.type === 'refreshTasks') {
+        // 尝试刷新任务iframe中的任务列表
+        const taskIframe = document.getElementById('taskAddIframe');
+        if (taskIframe && taskIframe.contentWindow) {
+          try {
+            taskIframe.contentWindow.postMessage({type: 'refreshTasks'}, '*');
+          } catch (e) {
+            console.log('无法刷新任务列表:', e);
+          }
+        }
+      } else if (event.data && event.data.type === 'loadProjectPage') {
+        // 默认加载项目页面
+        showContent('projectContent');
+        
+        // 展开子菜单
+        const submenu = document.getElementById('baseDataSubMenu');
+        const toggleIcon = document.querySelector('[data_submenu="baseDataSubMenu"] .menu-toggle');
+        if (submenu && toggleIcon) {
+          submenu.style.display = 'block';
+          toggleIcon.classList.add('rotated');
+        }
+      }
+    });
+  </script>
+</body>
+</html>

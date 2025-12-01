@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Microsoft YaHei', sans-serif;
+      background-color: white;
+      color: #000000;
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    .main-container {
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+      height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #334155;
+      margin-bottom: 20px;
+    }
+
+    .system-name {
+      font-size: 24px;
+      font-weight: bold;
+      color: #165DFF;
+    }
+
+    .btn-primary {
+      background-color: #165DFF;
+      border-color: #165DFF;
+      font-size: 14px;
+      padding: 8px 16px;
+    }
+
+    .btn-primary:hover {
+      background-color: #0d4de0;
+      border-color: #0d4de0;
+    }
+
+    .btn-secondary {
+      background-color: #334155;
+      border-color: #334155;
+      font-size: 14px;
+      padding: 8px 16px;
+    }
+
+    .btn-secondary:hover {
+      background-color: #2c374d;
+      border-color: #2c374d;
+    }
+
+    .btn-info {
+      background-color: #17a2b8;
+      border-color: #17a2b8;
+      font-size: 14px;
+      padding: 8px 16px;
+    }
+
+    .btn-info:hover {
+      background-color: #138496;
+      border-color: #117a8b;
+    }
+
+    .btn-danger {
+      background-color: #dc3545;
+      border-color: #dc3545;
+      font-size: 14px;
+      padding: 8px 16px;
+    }
+
+    .btn-danger:hover {
+      background-color: #bd2130;
+      border-color: #bd2130;
+    }
+
+    .btn-success {
+      background-color: #28a745;
+      border-color: #28a745;
+      font-size: 14px;
+      padding: 8px 16px;
+    }
+
+    .btn-success:hover {
+      background-color: #1e7e34;
+      border-color: #1e7e34;
+    }
+
+    .btn-warning {
+      background-color: #ffc107;
+      border-color: #ffc107;
+      font-size: 14px;
+      padding: 8px 16px;
+    }
+
+    .btn-warning:hover {
+      background-color: #e0a800;
+      border-color: #d39e00;
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 4px 8px;
+    }
+
+    .table-container {
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      overflow: visible;
+      padding-top: 30px;
+      padding-bottom: 100px;
+    }
+
+    .table {
+      margin: 0;
+      border-collapse: collapse;
+    }
+
+    .table th {
+      background-color: #f8f9fa;
+      color: #94A3B8;
+      padding: 12px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .table td {
+      padding: 12px;
+      border-bottom: 1px solid #334155;
+      color: #000000;
+      font-size: 14px;
+    }
+
+    .table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .table tr:hover {
+      background-color: #334155;
+    }
+
+    .status-badge {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    .status-success {
+      background-color: rgba(34, 197, 94, 0.2);
+      color: #22C55E;
+    }
+
+    .status-pending {
+      background-color: rgba(251, 191, 36, 0.2);
+      color: #FBBF24;
+    }
+
+    .status-finished {
+      background-color: rgba(59, 130, 246, 0.2);
+      color: #3B82F6;
+    }
+
+    .status-failed {
+      background-color: rgba(239, 68, 68, 0.2);
+      color: #EF4444;
+    }
+
+    .modal-content {
+      background-color: white;
+      color: #000000;
+      font-size: 14px;
+    }
+
+    .modal-header,
+    .modal-footer {
+      border-color: #334155;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 4px 8px;
+    }
+
+    .form-label {
+      color: #94A3B8;
+      font-size: 14px;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .form-control,
+    .form-select {
+      background-color: white;
+      border: 1px solid #475569;
+      color: #000000;
+      font-size: 14px;
+      padding: 8px 12px;
+      border-radius: 4px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      background-color: white;
+      border-color: #165DFF;
+      color: #000000;
+      box-shadow: 0 0 0 0.25rem rgba(22, 93, 255, 0.25);
+    }
+
+    .btn-group .btn:first-child {
+      border-radius: 4px 0 0 4px;
+    }
+
+    .btn-group .btn:last-child {
+      border-radius: 0 4px 4px 0;
+    }
+    
+    .sort-icons {
+      display: inline-block;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+    
+    .sort-icons .fa-sort-up,
+    .sort-icons .fa-sort-down {
+      display: block;
+      line-height: 0.7;
+      color: #94A3B8;
+    }
+    
+    .sort-icons .fa-sort-up:hover,
+    .sort-icons .fa-sort-down:hover {
+      color: #165DFF;
+    }
+
+    .form-control::placeholder {
+      color: #94A3B8;
+    }
+
+    .form-check-input {
+      background-color: white;
+      border: 1px solid #475569;
+    }
+
+    .form-check-input:checked {
+      background-color: #165DFF;
+      border-color: #165DFF;
+    }
+
+    .form-check-label {
+      font-size: 14px;
+      color: #000000;
+    }
+
+    h6 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #000000;
+      margin-bottom: 10px;
+      background-color: #f8f9fa;
+      padding: 5px;
+      border-radius: 4px;
+    }
+
+    .text-danger {
+      color: #EF4444;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+
+    /* 新增表单样式 */
+    #addTaskForm {
+      background-color: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    #addTaskForm.show {
+      display: block;
+    }
+
+    .form-section {
+      margin-bottom: 20px;
+    }
+
+    .form-section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #000000;
+      margin-bottom: 15px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #334155;
+    }
+
+    /* 搜索区域美化 */
+    .search-section {
+      background-color: white;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    /* 按钮组样式优化 */
+    .btn-group .btn {
+      border-radius: 0;
+    }
+
+    .btn-group .btn:first-child {
+      border-radius: 4px 0 0 4px;
+    }
+
+    .btn-group .btn:last-child {
+      border-radius: 0 4px 4px 0;
+    }
+
+    .btn-action {
+      background-color: transparent;
+      border: none;
+      color: #165DFF;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    
+    .btn-action:hover {
+      background-color: #f0f0f0;
+    }
+    
+    .action-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    
+    .action-dropdown-content {
+      display: none;
+      position: absolute;
+      background-color: #f9f9f9;
+      min-width: 120px;
+      box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+      z-index: 1;
+      right: 0;
+      border-radius: 4px;
+      bottom: 100%;
+      top: auto;
+    }
+    
+    /* 首行特殊处理，使用 JavaScript 动态调整 */
+    .action-dropdown.first-row .action-dropdown-content {
+      bottom: auto;
+      top: 100%;
+    }
+    
+    .action-dropdown-content a {
+      color: black;
+      padding: 8px 12px;
+      text-decoration: none;
+      display: block;
+      font-size: 14px;
+    }
+    
+    .action-dropdown-content a:hover {
+      background-color: #f1f1f1;
+    }
+    
+    .action-dropdown:hover .action-dropdown-content {
+      display: block;
+    }
+
+    .card {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      padding: 20px;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #555;
+    }
+
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background-color 0.3s;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    
+    .table-container {
+      width: 100%;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background-color: #f8f9fa;
+      font-weight: bold;
+    }
+
+    tr:hover {
+      background-color: #f5f5f5;
+    }
+
+    .spinner-border {
+      width: 3rem;
+      height: 3rem;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .form-col {
+      flex: 1;
+      min-width: 200px;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="main-container">
+    <!-- 新增项目表单 -->
+    <div id="addTaskForm">
+      <div class="form-section">
+        <h5 class="form-section-title d-inline-block me-3">新增项目</h5>
+        <button class="btn btn-primary float-end" onclick="hideAddTaskForm()">
+          <i class="fas fa-times"></i> 关闭
+        </button>
+
+        <form id="addTaskFormElement">
+          <input type="hidden" id="addTaskId">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="projectName" class="form-label">项目名称 <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="projectName" required>
+            </div>
+            <div class="col-md-6">
+              <label for="projectId" class="form-label">项目ID <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="projectId">
+              <div class="form-text">请输入项目ID，例如：0</div>
+            </div>
+            <div class="col-md-6">
+              <label for="mapName" class="form-label">地图名称 <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="mapName">
+              <div class="form-text">请输入地图名称，例如：00000-000000000000000001</div>
+            </div>
+            <div class="col-md-6">
+              <label for="description" class="form-label">描述</label>
+              <input type="text" class="form-control" id="description">
+            </div>
+            <div class="col-md-6">
+              <label for="longitude" class="form-label">经度</label>
+              <input type="number" class="form-control" id="longitude" step="any">
+            </div>
+            <div class="col-md-6">
+              <label for="latitude" class="form-label">纬度</label>
+              <input type="number" class="form-control" id="latitude" step="any">
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end">
+            <button type="button" class="btn btn-secondary me-2" onclick="hideAddTaskForm()">
+              <i class="fas fa-times"></i> 取消
+            </button>
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save"></i> 确定
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <!-- 搜索区域 -->
+    <div class="search-section">
+      <div class="row align-items-center g-3">
+        <div class="col-md-3">
+          <input type="text" class="form-control" id="searchProjectName" placeholder="按项目名称搜索">
+        </div>
+        <div class="col-md-3">
+          <input type="text" class="form-control" id="searchProjectId" placeholder="按项目ID搜索">
+        </div>
+        <div class="col-md-6">
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-primary" onclick="searchTasks()">搜索</button>
+            <button class="btn btn-secondary" onclick="clearSearch()">清空</button>
+            <button class="btn btn-primary" onclick="loadTasks()">刷新</button>
+            <button class="btn btn-primary" onclick="showAddTaskForm()">新增项目</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="loading" id="loadingIndicator">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">加载中...</span>
+      </div>
+      <p class="mt-2">正在加载项目列表...</p>
+    </div>
+    <div class="table-container">
+      <table class="table" id="taskTable">
+        <thead>
+          <tr>
+            <th>项目名称</th>
+            <th>项目ID</th>
+            <th>地图名称</th>
+            <th>描述</th>
+            <th>区域坐标</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="taskTableBody">
+        </tbody>
+      </table>
+      <!-- 分页控件 -->
+      <div id="paginationContainer" class="mt-3"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // 当前操作模式（add 或 edit）
+    let currentMode = 'add';
+    // 当前编辑的项目ID
+    let currentTaskId = null;
+    // 所有项目数据
+    let allTasks = [];
+    // 当前显示的项目数据（搜索结果或全部）
+    let currentTasks = [];
+    // 当前页码
+    let currentPage = 1;
+    // 每页项目数
+    const itemsPerPage = 10;
+    // 总页数
+    let totalPages = 0;
+
+    // 显示添加项目表单（在主页面中显示，而非弹窗）
+    function showAddTaskForm() {
+      currentMode = 'add';
+      currentTaskId = null;
+
+      // 隐藏项目列表和搜索区域
+      const tableContainer = document.querySelector('.table-container');
+      const searchSection = document.querySelector('.search-section');
+
+      if (tableContainer) {
+        tableContainer.style.display = 'none';
+      }
+      if (searchSection) {
+        searchSection.style.display = 'none';
+      }
+
+      // 显示添加项目表单
+      const addTaskForm = document.getElementById('addTaskForm');
+      if (addTaskForm) {
+        addTaskForm.classList.add('show');
+      }
+
+      // 清空表单数据
+      document.getElementById('addTaskFormElement').reset();
+      document.getElementById('addTaskId').value = '';
+
+      console.log('显示添加项目表单');
+    }
+
+    // 隐藏添加项目表单
+    function hideAddTaskForm() {
+      // 隐藏添加项目表单
+      const addTaskForm = document.getElementById('addTaskForm');
+      if (addTaskForm) {
+        addTaskForm.classList.remove('show');
+      }
+
+      // 显示项目列表和搜索区域
+      const tableContainer = document.querySelector('.table-container');
+      const searchSection = document.querySelector('.search-section');
+
+      if (tableContainer) {
+        tableContainer.style.display = 'block';
+      }
+      if (searchSection) {
+        searchSection.style.display = 'block';
+      }
+
+      console.log('隐藏添加项目表单');
+    }
+
+    // 页面加载时获取项目列表
+    window.onload = function() {
+      // 延迟加载项目列表，优先渲染页面结构
+      setTimeout(() => {
+        loadTasks();
+      }, 100);
+
+      // 初始化表单提交事件
+      document.getElementById('addTaskFormElement').addEventListener('submit', function(e) {
+        e.preventDefault();
+        saveTask();
+      });
+    };
+
+    // 从服务器加载项目列表
+    function loadTasks() {
+      // 显示加载指示器
+      document.getElementById('loadingIndicator').style.display = 'block';
+      document.getElementById('taskTableBody').innerHTML = '';
+
+      // 添加超时控制，避免长时间无响应
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超时
+
+      fetch('/api/projects', { signal: controller.signal })
+        .then(response => {
+          clearTimeout(timeoutId);
+          return response.json();
+        })
+        .then(data => {
+          // 隐藏加载指示器
+          document.getElementById('loadingIndicator').style.display = 'none';
+
+          if (data.success) {
+            allTasks = data.data;
+            currentTasks = [...allTasks]; // 复制所有数据到当前显示数据
+            totalPages = Math.ceil(currentTasks.length / itemsPerPage);
+            currentPage = 1;
+            renderCurrentPage();
+            renderPagination(totalPages, currentPage, currentTasks.length);
+          } else {
+            console.error('获取项目列表失败:', data.error);
+            alert('加载项目列表失败: ' + data.error);
+            document.getElementById('taskTableBody').innerHTML = '<tr><td colspan="6">加载项目列表失败</td></tr>';
+            renderPagination(0, 1, 0);
+          }
+        })
+        .catch(error => {
+          clearTimeout(timeoutId);
+          // 隐藏加载指示器
+          document.getElementById('loadingIndicator').style.display = 'none';
+
+          if (error.name === 'AbortError') {
+            console.error('获取项目列表超时');
+            alert('加载项目列表超时');
+            document.getElementById('taskTableBody').innerHTML = '<tr><td colspan="6">加载项目列表超时</td></tr>';
+          } else {
+            console.error('获取项目列表出错:', error);
+            alert('加载项目列表出错: ' + error.message);
+            document.getElementById('taskTableBody').innerHTML = '<tr><td colspan="6">加载项目列表出错</td></tr>';
+          }
+          renderPagination(0, 1, 0);
+        });
+    }
+
+    // 搜索项目
+    function searchTasks() {
+      const projectName = document.getElementById('searchProjectName').value.toLowerCase();
+      const projectId = document.getElementById('searchProjectId').value.toLowerCase();
+      
+      // 如果没有搜索条件，则显示所有项目
+      if (!projectName && !projectId) {
+        currentTasks = [...allTasks];
+      } else {
+        // 根据搜索条件过滤项目
+        currentTasks = allTasks.filter(task => {
+          const matchProjectName = !projectName || (task.project_name && task.project_name.toLowerCase().includes(projectName));
+          const matchProjectId = !projectId || (task.project_id && task.project_id.toLowerCase().includes(projectId));
+          return matchProjectName && matchProjectId;
+        });
+      }
+      
+      // 重置到第一页并重新渲染
+      currentPage = 1;
+      totalPages = Math.ceil(currentTasks.length / itemsPerPage);
+      renderCurrentPage();
+      renderPagination(totalPages, currentPage, currentTasks.length);
+    }
+
+    // 清空搜索条件
+    function clearSearch() {
+      document.getElementById('searchProjectName').value = '';
+      document.getElementById('searchProjectId').value = '';
+      currentTasks = [...allTasks];
+      currentPage = 1;
+      totalPages = Math.ceil(currentTasks.length / itemsPerPage);
+      renderCurrentPage();
+      renderPagination(totalPages, currentPage, currentTasks.length);
+    }
+
+    // 显示编辑项目表单
+    function showEditTaskForm(taskId) {
+      // 获取项目详情
+      // 添加超时控制，避免长时间无响应
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超时
+
+      fetch(`/api/projects/${taskId}`, { signal: controller.signal })
+        .then(response => {
+          clearTimeout(timeoutId);
+          return response.json();
+        })
+        .then(data => {
+          if (data.error) {
+            alert('获取项目详情失败: ' + data.error);
+            return;
+          }
+
+          const task = data.data || data; // 兼容不同API返回格式
+
+          // 设置为编辑模式
+          currentMode = 'edit';
+          currentTaskId = taskId;
+
+          // 隐藏项目列表
+          const tableContainer = document.querySelector('.table-container');
+          const searchSection = document.querySelector('.search-section');
+          const addTaskForm = document.getElementById('addTaskForm');
+
+          if (tableContainer) {
+            tableContainer.style.display = 'none';
+          }
+          if (searchSection) {
+            searchSection.style.display = 'none';
+          }
+          if (addTaskForm) {
+            addTaskForm.classList.add('show');
+          }
+
+          // 填充表单数据
+          document.getElementById('addTaskId').value = task.id;
+          document.getElementById('projectName').value = task.project_name;
+          document.getElementById('projectId').value = task.project_id;
+          document.getElementById('mapName').value = task.map_name;
+          document.getElementById('description').value = task.description || '';
+
+          // 如果有坐标信息，在表单中显示
+          if (task.longitude && task.latitude) {
+            document.getElementById('longitude').value = task.longitude;
+            document.getElementById('latitude').value = task.latitude;
+          }
+
+          console.log('显示编辑项目表单');
+        })
+        .catch(error => {
+          console.error('获取项目详情出错:', error);
+          alert('获取项目详情时发生错误');
+        });
+    }
+
+    // 修改显示编辑项目模态框函数为使用主页面表单
+    function showEditTaskModal(taskId) {
+      showEditTaskForm(taskId);
+    }
+
+    // 保存项目
+    function saveTask() {
+      // 获取表单数据
+      const taskId = document.getElementById('addTaskId').value;
+      const projectName = document.getElementById('projectName').value;
+      const projectId = document.getElementById('projectId').value;
+      const mapName = document.getElementById('mapName').value;
+      const description = document.getElementById('description').value;
+      const longitude = document.getElementById('longitude').value;
+      const latitude = document.getElementById('latitude').value;
+
+      // 表单验证
+      if (!projectName || projectName.trim() === '') {
+        alert('请输入项目名称');
+        return;
+      }
+
+      if (!projectId || projectId.trim() === '') {
+        alert('请输入项目ID');
+        return;
+      }
+
+      // 构造请求数据
+      const requestData = {
+        project_name: projectName,
+        project_id: projectId,
+        map_name: mapName,
+        description: description
+      };
+
+      // 只有当经度和纬度都有值时才添加到请求数据中
+      if (longitude && latitude) {
+        requestData.longitude = parseFloat(longitude);
+        requestData.latitude = parseFloat(latitude);
+      }
+
+      // 确定请求方法和URL
+      let method = 'POST';
+      let url = '/api/projects';
+      if (taskId) {
+        method = 'PUT';
+        url = `/api/projects/${taskId}`;
+      }
+
+      // 显示保存中提示
+      const saveButton = document.querySelector('#addTaskFormElement button[type="submit"]');
+      const originalText = saveButton.innerHTML;
+      saveButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> 保存中...';
+      saveButton.disabled = true;
+
+      // 发送请求
+      // 添加超时控制，避免长时间无响应
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10秒超时
+
+      fetch(url, {
+        method: method,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestData),
+        signal: controller.signal
+      })
+      .then(response => {
+        clearTimeout(timeoutId);
+        return response.json();
+      })
+      .then(data => {
+        if (data.error) {
+          alert('保存失败: ' + data.error);
+        } else {
+          alert('保存成功');
+          // 隐藏表单并刷新项目列表
+          hideAddTaskForm();
+          loadTasks(); // 重新加载所有数据
+        }
+      })
+      .catch(error => {
+        console.error('保存出错:', error);
+        if (error.name === 'AbortError') {
+          alert('保存超时，请稍后重试');
+        } else {
+          alert('保存时发生错误: ' + error.message);
+        }
+      })
+      .finally(() => {
+        // 恢复保存按钮状态
+        saveButton.innerHTML = originalText;
+        saveButton.disabled = false;
+      });
+    }
+
+    // 删除项目
+    function deleteTask(taskId) {
+      if (!confirm('确定要删除这个项目吗？')) {
+        return;
+      }
+
+      // 显示删除中提示
+      const deleteButton = event.target.closest('.action-dropdown-content').querySelector('.text-danger');
+      const originalHtml = deleteButton.innerHTML;
+      deleteButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> 删除中...';
+
+      // 添加超时控制，避免长时间无响应
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超时
+
+      fetch(`/api/projects/${taskId}`, {
+        method: 'DELETE',
+        signal: controller.signal
+      })
+      .then(response => {
+        clearTimeout(timeoutId);
+        return response.json();
+      })
+      .then(data => {
+        if (data.success) {
+          alert('项目删除成功！');
+          // 重新加载项目列表
+          loadTasks();
+        } else {
+          alert('项目删除失败: ' + data.error);
+        }
+      })
+      .catch(error => {
+        console.error('删除项目出错:', error);
+        if (error.name === 'AbortError') {
+          alert('删除超时，请稍后重试');
+        } else {
+          alert('删除项目时发生错误: ' + error.message);
+        }
+      })
+      .finally(() => {
+        // 恢复删除按钮状态
+        deleteButton.innerHTML = originalHtml;
+      });
+    }
+
+    // 查看项目详情
+    function viewTaskDetail(task) {
+      // 确保传入的参数是有效的对象
+      if (!task || typeof task !== 'object') {
+        alert('无效的项目信息');
+        return;
+      }
+
+      // 显示项目详情（这里可以扩展为显示模态框或其他形式的详情展示）
+      let detailText = "项目详情:\n";
+      detailText += `项目名称: ${task.project_name || ''}\n`;
+      detailText += `项目ID: ${task.project_id || ''}\n`;
+      detailText += `地图名称: ${task.map_name || ''}\n`;
+      detailText += `描述: ${task.description || ''}\n`;
+      
+      if (task.longitude && task.latitude) {
+        detailText += `经度: ${parseFloat(task.longitude).toFixed(6)}\n`;
+        detailText += `纬度: ${parseFloat(task.latitude).toFixed(6)}\n`;
+      } else {
+        detailText += "坐标: 未设置\n";
+      }
+
+      alert(detailText);
+    }
+
+    // 渲染项目列表（带分页）
+    function renderTaskList(tasks) {
+      const tbody = document.getElementById('taskTableBody');
+      tbody.innerHTML = '';
+
+      // 分页实现
+      const itemsPerPage = 10;
+      const totalPages = Math.ceil(tasks.length / itemsPerPage);
+      const currentPage = 1; // 默认显示第一页
+      
+      // 获取当前页的数据
+      const startIndex = (currentPage - 1) * itemsPerPage;
+      const endIndex = startIndex + itemsPerPage;
+      const pageTasks = tasks.slice(startIndex, endIndex);
+
+      if (pageTasks.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6">暂无项目数据</td></tr>';
+        // 渲染分页控件
+        renderPagination(0, 1, 0);
+        return;
+      }
+
+      pageTasks.forEach((task, index) => {
+        // 格式化坐标显示
+        let coordinates = '';
+        if (task.longitude && task.latitude) {
+          coordinates = `经度: ${parseFloat(task.longitude).toFixed(6)}, 纬度: ${parseFloat(task.latitude).toFixed(6)}`;
+        } else {
+          coordinates = '未设置';
+        }
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${task.project_name}</td>
+          <td>${task.project_id}</td>
+          <td>${task.map_name}</td>
+          <td>${task.description || ''}</td>
+          <td>${coordinates}</td>
+          <td>
+            <div class="action-dropdown">
+              <button class="btn-action"><i class="fas fa-ellipsis-v"></i></button>
+              <div class="action-dropdown-content">
+                <a href="javascript:void(0)" onclick="viewTaskDetail(${JSON.stringify(task).replace(/"/g, '&quot;')})"><i class="fas fa-eye"></i> 查看</a>
+                <a href="javascript:void(0)" onclick="showEditTaskModal(${task.id})"><i class="fas fa-edit"></i> 编辑</a>
+                <a href="javascript:void(0)" onclick="deleteTask(${task.id})" class="text-danger"><i class="fas fa-trash"></i> 删除</a>
+              </div>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+      
+      // 添加首行特殊处理
+      setTimeout(() => {
+        const firstRow = document.querySelector('#taskTableBody tr');
+        if (firstRow) {
+          const firstActionDropdown = firstRow.querySelector('.action-dropdown');
+          if (firstActionDropdown) {
+            firstActionDropdown.classList.add('first-row');
+          }
+        }
+      }, 0);
+      
+      // 渲染分页控件
+      renderPagination(totalPages, currentPage, tasks.length);
+    }
+    
+    // 渲染分页控件
+    function renderPagination(totalPages, currentPage, totalItems) {
+      const paginationContainer = document.getElementById('paginationContainer');
+      if (!paginationContainer) return;
+      
+      paginationContainer.innerHTML = '';
+      
+      // 如果没有数据，不显示分页控件
+      if (totalPages <= 0) {
+        return;
+      }
+      
+      let paginationHTML = `
+        <div id="pagination" style="display: flex; justify-content: center; align-items: center; margin-top: 20px; gap: 10px;">
+          <button id="firstPage" class="btn btn-secondary" onclick="goToPage(1)">首页</button>
+          <button id="prevPage" class="btn btn-secondary" onclick="prevPage()">上一页</button>
+          <span id="pageInfo">${currentPage} / ${totalPages}</span>
+          <button id="nextPage" class="btn btn-secondary" onclick="nextPage()">下一页</button>
+          <button id="lastPage" class="btn btn-secondary" onclick="goToPage(${totalPages})">末页</button>
+          <span>
+            转到第<input type="number" id="pageInput" style="width: 60px; padding: 5px; margin: 0 5px;" min="1" max="${totalPages}" value="${currentPage}">页
+            <button class="btn btn-primary" onclick="jumpToPage()" style="padding: 5px 10px;">GO</button>
+          </span>
+        </div>
+      `;
+      
+      paginationContainer.innerHTML = paginationHTML;
+    }
+    
+    // 跳转到指定页
+    function goToPage(page) {
+      if (page >= 1 && page <= totalPages) {
+        currentPage = page;
+        renderCurrentPage();
+        updatePaginationInfo();
+      }
+    }
+    
+    // 上一页
+    function prevPage() {
+      // 检查是否只有一页数据
+      if (totalPages <= 1) {
+        return;
+      }
+      if (currentPage > 1) {
+        goToPage(currentPage - 1);
+      }
+    }
+    
+    // 下一页
+    function nextPage() {
+      // 检查是否只有一页数据
+      if (totalPages <= 1) {
+        return;
+      }
+      if (currentPage < totalPages) {
+        goToPage(currentPage + 1);
+      }
+    }
+    
+    // 跳转到指定页码
+    function jumpToPage() {
+      // 检查是否只有一页数据
+      if (totalPages <= 1) {
+        return;
+      }
+      const pageInput = document.getElementById('pageInput');
+      if (pageInput) {
+        const page = parseInt(pageInput.value);
+        if (!isNaN(page) && page >= 1 && page <= totalPages) {
+          goToPage(page);
+        } else {
+          alert(`请输入有效的页码 (1-${totalPages})`);
+        }
+      }
+    }
+    
+    // 更新分页信息
+    function updatePaginationInfo() {
+      const pageInfo = document.getElementById('pageInfo');
+      const pageInput = document.getElementById('pageInput');
+      const firstPageBtn = document.getElementById('firstPage');
+      const prevPageBtn = document.getElementById('prevPage');
+      const nextPageBtn = document.getElementById('nextPage');
+      const lastPageBtn = document.getElementById('lastPage');
+      
+      if (pageInfo) {
+        pageInfo.textContent = `${currentPage} / ${totalPages}`;
+      }
+      
+      if (pageInput) {
+        pageInput.max = totalPages;
+        pageInput.value = currentPage;
+      }
+      
+      // 如果只有一页，禁用所有分页按钮
+      if (totalPages <= 1) {
+        if (firstPageBtn) firstPageBtn.disabled = true;
+        if (prevPageBtn) prevPageBtn.disabled = true;
+        if (nextPageBtn) nextPageBtn.disabled = true;
+        if (lastPageBtn) lastPageBtn.disabled = true;
+        if (pageInput) pageInput.disabled = true;
+      } else {
+        // 否则根据当前页码启用/禁用相应按钮
+        if (firstPageBtn) firstPageBtn.disabled = (currentPage === 1);
+        if (prevPageBtn) prevPageBtn.disabled = (currentPage === 1);
+        if (nextPageBtn) nextPageBtn.disabled = (currentPage === totalPages);
+        if (lastPageBtn) lastPageBtn.disabled = (currentPage === totalPages);
+        if (pageInput) pageInput.disabled = false;
+      }
+    }
+    
+    // 渲染当前页
+    function renderCurrentPage() {
+      const startIndex = (currentPage - 1) * itemsPerPage;
+      const endIndex = startIndex + itemsPerPage;
+      const pageTasks = currentTasks.slice(startIndex, endIndex);
+      
+      const tbody = document.getElementById('taskTableBody');
+      tbody.innerHTML = '';
+      
+      if (pageTasks.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6">暂无项目数据</td></tr>';
+        return;
+      }
+      
+      pageTasks.forEach((task, index) => {
+        // 格式化坐标显示
+        let coordinates = '';
+        if (task.longitude && task.latitude) {
+          coordinates = `经度: ${parseFloat(task.longitude).toFixed(6)}, 纬度: ${parseFloat(task.latitude).toFixed(6)}`;
+        } else {
+          coordinates = '未设置';
+        }
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${task.project_name}</td>
+          <td>${task.project_id}</td>
+          <td>${task.map_name}</td>
+          <td>${task.description || ''}</td>
+          <td>${coordinates}</td>
+          <td>
+            <div class="action-dropdown">
+              <button class="btn-action"><i class="fas fa-ellipsis-v"></i></button>
+              <div class="action-dropdown-content">
+                <a href="javascript:void(0)" onclick="viewTaskDetail(${JSON.stringify(task).replace(/"/g, '&quot;')})"><i class="fas fa-eye"></i> 查看</a>
+                <a href="javascript:void(0)" onclick="showEditTaskModal(${task.id})"><i class="fas fa-edit"></i> 编辑</a>
+                <a href="javascript:void(0)" onclick="deleteTask(${task.id})" class="text-danger"><i class="fas fa-trash"></i> 删除</a>
+              </div>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+  </script>
+</body>
+</html>

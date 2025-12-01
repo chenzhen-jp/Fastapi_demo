@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XLSX文件上传与解析</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .upload-container {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .upload-container:hover {
+            border-color: #999;
+        }
+        .file-input {
+            margin: 20px 0;
+        }
+        .upload-btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .upload-btn:hover {
+            background-color: #45a049;
+        }
+        .result-container {
+            margin-top: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .hidden {
+            display: none;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>XLSX文件上传与解析</h1>
+    
+    <div class="upload-container">
+        <h2>选择XLSX文件</h2>
+        <div class="file-input">
+            <input type="file" id="xlsxFile" accept=".xlsx">
+        </div>
+        <button class="upload-btn" onclick="uploadFile()">上传并解析</button>
+    </div>
+
+    <div id="message"></div>
+    
+    <div id="resultContainer" class="result-container hidden">
+        <h2>解析结果</h2>
+        <div id="sheetSelector"></div>
+        <table id="resultTable">
+            <thead>
+                <tr id="tableHeader"></tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        let currentData = null;
+        
+        async function uploadFile() {
+            const fileInput = document.getElementById('xlsxFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showMessage('请选择一个XLSX文件', 'error');
+                return;
+            }
+            
+            if (!file.name.endsWith('.xlsx')) {
+                showMessage('请选择一个有效的XLSX文件', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('/api/upload-xlsx', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    currentData = data;
+                    displayResult(data);
+                    showMessage('文件解析成功!', 'success');
+                } else {
+                    const errorData = await response.json();
+                    showMessage(`错误: ${errorData.error}`, 'error');
+                }
+            } catch (error) {
+                showMessage(`请求失败: ${error.message}`, 'error');
+            }
+        }
+        
+        function displayResult(data) {
+            if (!data || !data.sheet_names || !data.sheets_data) {
+                showMessage('没有数据可显示', 'error');
+                return;
+            }
+            
+            // 创建工作表选择器
+            createSheetSelector(data.sheet_names);
+            
+            // 默认显示第一个工作表
+            if (data.sheet_names.length > 0) {
+                displaySheetData(data.sheet_names[0], data.sheets_data[data.sheet_names[0]]);
+            }
+            
+            // 显示结果容器
+            document.getElementById('resultContainer').classList.remove('hidden');
+        }
+        
+        function createSheetSelector(sheetNames) {
+            const selectorContainer = document.getElementById('sheetSelector');
+            selectorContainer.innerHTML = '<h3>选择工作表:</h3>';
+            
+            const select = document.createElement('select');
+            select.id = 'sheetSelect';
+            select.onchange = function() {
+                const selectedSheet = this.value;
+                displaySheetData(selectedSheet, currentData.sheets_data[selectedSheet]);
+            };
+            
+            sheetNames.forEach(sheetName => {
+                const option = document.createElement('option');
+                option.value = sheetName;
+                option.textContent = sheetName;
+                select.appendChild(option);
+            });
+            
+            selectorContainer.appendChild(select);
+        }
+        
+        function displaySheetData(sheetName, data) {
+            if (!data || !Array.isArray(data)) {
+                showMessage('没有数据可显示', 'error');
+                return;
+            }
+            
+            const headerRow = document.getElementById('tableHeader');
+            const tableBody = document.getElementById('tableBody');
+            
+            // 清空之前的内容
+            headerRow.innerHTML = '';
+            tableBody.innerHTML = '';
+            
+            // 获取所有列名（处理不同行可能有不同的列）
+            const allKeys = new Set();
+            data.forEach(row => {
+                Object.keys(row).forEach(key => allKeys.add(key));
+            });
+            
+            const keys = Array.from(allKeys);
+            
+            // 创建表头
+            keys.forEach(key => {
+                const th = document.createElement('th');
+                th.textContent = key;
+                headerRow.appendChild(th);
+            });
+            
+            // 填充表格数据
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                keys.forEach(key => {
+                    const td = document.createElement('td');
+                    td.textContent = row[key] !== undefined ? row[key] : '';
+                    tr.appendChild(td);
+                });
+                tableBody.appendChild(tr);
+            });
+        }
+        
+        function showMessage(text, className) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = className;
+        }
+    </script>
+</body>
+</html>

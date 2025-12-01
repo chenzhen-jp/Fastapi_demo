@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工程日报信息管理</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .main-container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: none;
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 600;
+            padding: 15px 20px;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        
+        .btn-primary {
+            background-color: #165DFF;
+            border-color: #165DFF;
+        }
+        
+        .btn-success {
+            background-color: #27C544;
+            border-color: #27C544;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            text-align: center;
+            padding: 12px;
+            border: 1px solid #dee2e6;
+            white-space: nowrap;
+        }
+        
+        th {
+            background-color: #f1f3f5;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .editable-cell {
+            cursor: pointer;
+        }
+        
+        .editable-cell:hover {
+            background-color: #e9f7fe;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+        
+        .file-upload-cell {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+        
+        .file-upload-cell input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .image-preview {
+            max-width: 100px;
+            max-height: 100px;
+            cursor: pointer;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .status-success {
+            background-color: #27C544;
+        }
+        
+        .status-pending {
+            background-color: #FF9500;
+        }
+        
+        .status-error {
+            background-color: #FF3B30;
+        }
+        
+        .upload-progress {
+            height: 5px;
+            background-color: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .upload-progress-bar {
+            height: 100%;
+            background-color: #165DFF;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .modal-lg {
+            max-width: 80%;
+        }
+        
+        .image-modal-content {
+            text-align: center;
+        }
+        
+        .image-modal-content img {
+            max-width: 100%;
+            max-height: 80vh;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">工程日报信息管理</h4>
+                <div>
+                    <button class="btn btn-primary me-2" id="saveToDatabaseBtn">
+                        <i class="bi bi-save"></i> 保存到数据库
+                    </button>
+                    <button class="btn btn-success" id="exportExcelBtn">
+                        <i class="bi bi-file-earmark-spreadsheet"></i> 导出Excel
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center">
+                            <label for="excelFile" class="form-label me-2">上传Excel文件:</label>
+                            <div class="file-upload-cell btn btn-outline-primary btn-sm">
+                                <i class="bi bi-upload"></i> 选择文件
+                                <input type="file" id="excelFile" accept=".xlsx,.xls">
+                            </div>
+                            <div class="ms-2" id="fileStatus"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center">
+                            <label class="form-label me-2">选择工作表:</label>
+                            <select class="form-select form-select-sm" id="sheetSelect" style="width: auto;">
+                                <!-- 工作表选项将根据上传的Excel文件动态生成 -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <button class="btn btn-primary btn-sm me-2" id="addRowBtn">
+                            <i class="bi bi-plus-lg"></i> 添加行
+                        </button>
+                        <button class="btn btn-primary btn-sm" id="addColumnBtn">
+                            <i class="bi bi-plus-square"></i> 添加列
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 天气情况表格 -->
+                <div id="weatherSection" class="mb-4" style="display: none;">
+                    <h5>天气情况</h5>
+                    <div class="table-container">
+                        <table class="table table-bordered" id="weatherTable">
+                            <thead>
+                                <tr id="weatherHeaderRow">
+                                    <th>操作</th>
+                                    <!-- 表头将根据数据动态生成 -->
+                                    <th>图片</th>
+                                </tr>
+                            </thead>
+                            <tbody id="weatherTableBody">
+                                <!-- 数据行将在这里动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- 劳动力统计表格 -->
+                <div id="laborSection" class="mb-4" style="display: none;">
+                    <h5>劳动力统计</h5>
+                    <div class="table-container">
+                        <table class="table table-bordered" id="laborTable">
+                            <thead>
+                                <tr id="laborHeaderRow">
+                                    <th>操作</th>
+                                    <!-- 表头将根据数据动态生成 -->
+                                    <th>图片</th>
+                                </tr>
+                            </thead>
+                            <tbody id="laborTableBody">
+                                <!-- 数据行将在这里动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- 主表格（用于其他工作表） -->
+                <div id="mainTableSection">
+                    <div class="table-container">
+                        <table class="table table-bordered" id="dataTable">
+                            <thead>
+                                <tr id="headerRow">
+                                    <th>操作</th>
+                                    <th>工序</th>
+                                    <th>计量单位</th>
+                                    <th>设计总量</th>
+                                    <th>计划开始</th>
+                                    <th>计划结束</th>
+                                    <th>新增完成</th>
+                                    <th>累计完成</th>
+                                    <th>工序进度</th>
+                                    <th>标段进度权重</th>
+                                    <th>标段综合进度</th>
+                                    <th>图片</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                                <!-- 数据行将在这里动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片预览模态框 -->
+    <div class="modal fade" id="imageModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">图片预览</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body image-modal-content">
+                    <img id="previewImage" src="" alt="Preview">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast容器 -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="toast" class="toast" role="alert">
+            <div class="toast-header">
+                <strong class="me-auto" id="toastTitle">提示</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastMessage"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+        // 全局变量
+        let tableData = [];
+        let nextRowId = 1;
+        let nextColId = 1;
+        let currentSheetData = [];
+        let workbookData = [];
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 绑定事件
+            document.getElementById('addRowBtn').addEventListener('click', addRow);
+            document.getElementById('addColumnBtn').addEventListener('click', addColumn);
+            document.getElementById('excelFile').addEventListener('change', handleExcelUpload);
+            document.getElementById('saveToDatabaseBtn').addEventListener('click', saveToDatabase);
+            document.getElementById('exportExcelBtn').addEventListener('click', exportToExcel);
+            document.getElementById('sheetSelect').addEventListener('change', handleSheetChange);
+            
+            // 初始化示例行
+            initializeTable();
+            
+            // 加载Excel数据
+            loadExcelData();
+            
+            // 设置默认工作表选项
+            updateSheetSelect(['Section Progress1(count)']);
+        });
+
+        // 初始化表格
+        function initializeTable() {
+            // 添加几行示例数据
+            for (let i = 0; i < 3; i++) {
+                addEmptyRow();
+            }
+        }
+        
+        // 动态生成表头
+        function generateTableHeader(headerRow) {
+            const headerRowElement = document.getElementById('headerRow');
+            
+            // 保留操作列和图片列
+            const actionHeader = headerRowElement.firstElementChild;
+            const imageHeader = headerRowElement.lastElementChild;
+            
+            // 清除除操作列和图片列外的所有列
+            while (headerRowElement.children.length > 2) {
+                headerRowElement.removeChild(headerRowElement.children[1]);
+            }
+            
+            // 根据Excel数据生成表头
+            if (headerRow && headerRow.length > 0) {
+                // 从索引0开始
+                for (let i = 0; i < headerRow.length && i < 20; i++) { // 限制最多20列
+                    if (headerRow[i] || headerRow[i] === '') { // 添加所有列，包括空列
+                        const th = document.createElement('th');
+                        th.textContent = headerRow[i] || '';
+                        headerRowElement.insertBefore(th, imageHeader);
+                    }
+                }
+            } else {
+                // 如果没有表头数据，使用默认表头
+                const defaultHeaders = ['工序', '计量单位', '设计总量', '计划开始', '计划结束', '新增完成', '累计完成', '工序进度', '标段进度权重', '标段综合进度'];
+                defaultHeaders.forEach(headerText => {
+                    const th = document.createElement('th');
+                    th.textContent = headerText;
+                    headerRowElement.insertBefore(th, imageHeader);
+                });
+            }
+        }
+        
+        // 为特定表格生成表头
+        function generateSpecificTableHeader(headerRowElement, headerRow) {
+            // 保留操作列和图片列
+            const actionHeader = headerRowElement.firstElementChild;
+            const imageHeader = headerRowElement.lastElementChild;
+            
+            // 清除除操作列和图片列外的所有列
+            while (headerRowElement.children.length > 2) {
+                headerRowElement.removeChild(headerRowElement.children[1]);
+            }
+            
+            // 根据Excel数据生成表头
+            if (headerRow && headerRow.length > 0) {
+                // 从索引0开始
+                for (let i = 0; i < headerRow.length && i < 20; i++) { // 限制最多20列
+                    if (headerRow[i] || headerRow[i] === '') { // 添加所有列，包括空列
+                        const th = document.createElement('th');
+                        th.textContent = headerRow[i] || '';
+                        headerRowElement.insertBefore(th, imageHeader);
+                    }
+                }
+            } else {
+                // 如果没有表头数据，使用默认表头
+                const defaultHeaders = ['工序', '计量单位', '设计总量', '计划开始', '计划结束', '新增完成', '累计完成', '工序进度', '标段进度权重', '标段综合进度'];
+                defaultHeaders.forEach(headerText => {
+                    const th = document.createElement('th');
+                    th.textContent = headerText;
+                    headerRowElement.insertBefore(th, imageHeader);
+                });
+            }
+        }
+        
+        // 加载工作表数据
+        function loadSheetData(sheetIndex) {
+            if (!workbookData || workbookData.length === 0) return;
+            
+            const sheet = workbookData[sheetIndex];
+            if (!sheet) return;
+            
+            // 根据工作表名称决定如何显示
+            if (sheet.name === "Basic Information") {
+                loadBasicInformation(sheet.data);
+            } else {
+                // 显示主表格，隐藏天气和劳动力表格
+                document.getElementById('mainTableSection').style.display = 'block';
+                document.getElementById('weatherSection').style.display = 'none';
+                document.getElementById('laborSection').style.display = 'none';
+                
+                // 清空现有表格
+                document.getElementById('tableBody').innerHTML = '';
+                
+                // 使用结构分析来显示数据
+                loadTableByStructure(sheetIndex);
+            }
+        }
+        
+        // 添加一个根据索引加载工作表的辅助方法
+        function loadSheetDataByIndex(sheetIndex) {
+            if (!workbookData || workbookData.length === 0) return;
+            
+            const sheet = workbookData[sheetIndex];
+            if (!sheet) return;
+            
+            // 显示主表格，隐藏天气和劳动力表格
+            document.getElementById('mainTableSection').style.display = 'block';
+            document.getElementById('weatherSection').style.display = 'none';
+            document.getElementById('laborSection').style.display = 'none';
+            
+            // 清空现有表格
+            document.getElementById('tableBody').innerHTML = '';
+            
+            // 显示当前工作表的所有原始数据
+            displayRawSheetData(sheet.data);
+        }
+        
+        // 显示原始工作表数据
+        function displayRawSheetData(data) {
+            if (!data || data.length === 0) {
+                console.log('工作表为空'); 
+                return;
+            }
+            
+            // 检查是否只有一列数据的情况
+            const isSingleColumnData = checkIfSingleColumnData(data);
+            
+            if (isSingleColumnData) {
+                // 处理单列数据（标题+表头+内容）
+                displaySingleColumnData(data);
+                return;
+            }
+            
+            // 获取最大列数
+            let maxCols = 0;
+            data.forEach(row => {
+                if (row.length > maxCols) maxCols = row.length;
+            });
+            
+            // 生成表头（使用第一行作为表头，如果没有则使用字母列标识）
+            const headerRowElement = document.getElementById('headerRow');
+            
+            // 保留操作列和图片列
+            const actionHeader = headerRowElement.firstElementChild;
+            const imageHeader = headerRowElement.lastElementChild;
+            
+            // 清除除操作列和图片列外的所有列
+            while (headerRowElement.children.length > 2) {
+                headerRowElement.removeChild(headerRowElement.children[1]);
+            }
+            
+            // 添加列标题
+            if (data[0] && data[0].length > 0) {
+                // 使用第一行作为表头
+                for (let i = 0; i < data[0].length && i < 20; i++) {
+                    const th = document.createElement('th');
+                    th.textContent = data[0][i] !== undefined ? data[0][i] : '';
+                    headerRowElement.insertBefore(th, imageHeader);
+                }
+            } else {
+                // 如果没有表头数据，使用字母列标识
+                for (let i = 0; i < maxCols && i < 20; i++) {
+                    const th = document.createElement('th');
+                    th.textContent = getColumnLabel(i);
+                    headerRowElement.insertBefore(th, imageHeader);
+                }
+            }
+            
+            // 添加数据行（跳过表头行）
+            for (let i = 1; i < data.length; i++) {
+                addRowWithRawData(data[i], maxCols);
+            }
+        }
+        
+        // 检查是否为单列数据格式
+        function checkIfSingleColumnData(data) {
+            // 如果大部分行都只有1个元素，则认为是单列数据
+            if (data.length < 2) return false;
+            
+            let singleColumnRows = 0;
+            for (let i = 0; i < Math.min(data.length, 10); i++) { // 检查前10行
+                if (data[i].length === 1) {
+                    singleColumnRows++;
+                }
+            }
+            
+            // 如果超过60%的行都是单列，则认为是单列数据格式
+            return (singleColumnRows / Math.min(data.length, 10)) > 0.6;
+        }
+        
+        // 显示单列数据（标题+表头+内容）
+        function displaySingleColumnData(data) {
+            // 清空现有表格
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            // 获取表头元素
+            const headerRowElement = document.getElementById('headerRow');
+            
+            // 保留操作列和图片列
+            const actionHeader = headerRowElement.firstElementChild;
+            const imageHeader = headerRowElement.lastElementChild;
+            
+            // 清除除操作列和图片列外的所有列
+            while (headerRowElement.children.length > 2) {
+                headerRowElement.removeChild(headerRowElement.children[1]);
+            }
+            
+            // 查找第一个非空行作为标题行
+            let titleRowIndex = -1;
+            for (let i = 0; i < data.length; i++) {
+                if (data[i].length === 1 && data[i][0] !== undefined && data[i][0] !== '') {
+                    titleRowIndex = i;
+                    break;
+                }
+            }
+            
+            // 如果找到了标题行
+            if (titleRowIndex !== -1) {
+                // 在表格上方显示标题
+                const titleRow = document.createElement('tr');
+                const titleCell = document.createElement('td');
+                titleCell.colSpan = 12; // 跨越所有列
+                titleCell.innerHTML = `<h4 style="text-align: center; margin: 10px 0;">${data[titleRowIndex][0]}</h4>`;
+                titleCell.style.fontWeight = 'bold';
+                titleRow.appendChild(titleCell);
+                tbody.appendChild(titleRow);
+            }
+            
+            // 查找表头行（标题行之后的第一个多列行）
+            let headerRowIndex = -1;
+            for (let i = titleRowIndex + 1; i < data.length; i++) {
+                if (data[i].length > 1) {
+                    headerRowIndex = i;
+                    break;
+                }
+            }
+            
+            // 如果找到了表头行
+            if (headerRowIndex !== -1) {
+                // 使用表头行生成表头
+                for (let i = 0; i < data[headerRowIndex].length && i < 20; i++) {
+                    const th = document.createElement('th');
+                    th.textContent = data[headerRowIndex][i] !== undefined ? data[headerRowIndex][i] : '';
+                    headerRowElement.insertBefore(th, imageHeader);
+                }
+                
+                // 添加数据行（表头行之后的所有行）
+                for (let i = headerRowIndex + 1; i < data.length; i++) {
+                    if (data[i].length > 1) {
+                        addRowWithRawData(data[i]);
+                    }
+                }
+            } else {
+                // 如果没有找到表头行，使用默认表头
+                const defaultHeaders = ['工序', '计量单位', '设计总量', '计划开始', '计划结束', '新增完成', '累计完成', '工序进度', '标段进度权重', '标段综合进度'];
+                defaultHeaders.forEach(headerText => {
+                    const th = document.createElement('th');
+                    th.textContent = headerText;
+                    headerRowElement.insertBefore(th, imageHeader);
+                });
+                
+                // 添加数据行（跳过标题行）
+                for (let i = titleRowIndex + 1; i < data.length; i++) {
+                    if (data[i].length === 1 && data[i][0] !== undefined && data[i][0] !== '') {
+                        addRowWithRawData([data[i][0]]);
+                    }
+                }
+            }
+        }
+        
+        // 为特定表格添加行
+        function addRowToSpecificTable(tbody, data, tableType) {
+            const rowId = nextRowId++;
+            
+            const row = document.createElement('tr');
+            row.dataset.rowId = rowId;
+            
+            // 操作列 - 根据用户偏好，将操作按钮显示为三个点的图标形式
+            const actionCell = document.createElement('td');
+            actionCell.innerHTML = `
+                <div class="action-buttons">
+                    <button class="btn btn-light btn-sm delete-row-btn" title="操作">
+                        <i class="bi bi-three-dots"></i>
+                    </button>
+                </div>
+            `;
+            row.appendChild(actionCell);
+            
+            // 数据列 - 根据表头动态生成
+            // 获取对应表的表头
+            let headerRowElement;
+            if (tableType === 'weather') {
+                headerRowElement = document.getElementById('weatherHeaderRow');
+            } else if (tableType === 'labor') {
+                headerRowElement = document.getElementById('laborHeaderRow');
+            }
+            
+            // 跳过操作列和图片列，获取表头列数
+            const dataColumns = headerRowElement.children.length - 2;
+            
+            // 添加数据列
+            for (let i = 0; i < dataColumns; i++) {
+                const cell = document.createElement('td');
+                cell.className = 'editable-cell';
+                cell.contentEditable = true;
+                cell.textContent = data[i] !== undefined ? data[i] : '';
+                row.appendChild(cell);
+            }
+            
+            // 图片列
+            const imageCell = document.createElement('td');
+            imageCell.innerHTML = `
+                <div class="file-upload-cell btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-image"></i> 上传
+                    <input type="file" class="image-upload-input" accept="image/*">
+                </div>
+                <div class="image-preview-container mt-1"></div>
+                <div class="upload-progress">
+                    <div class="upload-progress-bar"></div>
+                </div>
+            `;
+            row.appendChild(imageCell);
+            
+            tbody.appendChild(row);
+            
+            // 绑定操作事件
+            row.querySelector('.delete-row-btn').addEventListener('click', function() {
+                if (confirm('确定要删除这一行吗？')) {
+                    row.remove();
+                }
+            });
+            
+            // 绑定图片上传事件
+            const imageInput = row.querySelector('.image-upload-input');
+            imageInput.addEventListener('change', function(e) {
+                handleImageUpload(e, row);
+            });
+            
+            // 绑定单元格编辑事件
+            const editableCells = row.querySelectorAll('.editable-cell');
+            editableCells.forEach(cell => {
+                cell.addEventListener('blur', function() {
+                    // 可以在这里添加数据验证或保存逻辑
+                });
+            });
+        }
+        
+        // 加载进度汇总
+        function loadProgressSummary(data) {
+            document.getElementById('tableBody').innerHTML = '';
+            
+            // 动态生成表头
+            generateTableHeader(data[3] || []);
+            
+            if (data.length > 3) {
+                for (let i = 3; i < data.length; i++) {
+                    const row = data[i];
+                    if (row && row[1]) {
+                        addRowWithData({
+                            工序: row[1] || '',
+                            计量单位: row[2] || '',
+                            设计总量: row[3] || '',
+                            计划开始: row[4] || '',
+                            计划结束: row[5] || '',
+                            新增完成: row[6] || '',
+                            累计完成: row[7] || '',
+                            工序进度: row[8] || '',
+                            标段进度权重: row[9] || '',
+                            标段综合进度: row[10] || ''
+                        });
+                    }
+                }
+            }
+        }
+        
+        // 加载升压站
+        function loadBoosterStation(data) {
+            document.getElementById('tableBody').innerHTML = '';
+            
+            // 动态生成表头
+            generateTableHeader(data[3] || []);
+            
+            if (data.length > 3) {
+                for (let i = 3; i < data.length; i++) {
+                    const row = data[i];
+                    if (row && row[1]) {
+                        addRowWithData({
+                            工序: row[1] || '',
+                            计量单位: row[2] || '',
+                            设计总量: row[3] || '',
+                            计划开始: row[4] || '',
+                            计划结束: row[5] || '',
+                            新增完成: row[6] || '',
+                            累计完成: row[7] || '',
+                            工序进度: row[8] || '',
+                            标段进度权重: row[9] || '',
+                            标段综合进度: row[10] || ''
+                        });
+                    }
+                }
+            }
+        }
+        
+        // 加载标段进度
+        function loadSectionProgress(data) {
+            document.getElementById('tableBody').innerHTML = '';
+            
+            // 动态生成表头
+            generateTableHeader(data[3] || []);
+            
+            if (data.length > 3) {
+                for (let i = 3; i < data.length; i++) {
+                    const row = data[i];
+                    if (row && row[1]) {
+                        addRowWithData({
+                            工序: row[1] || '',
+                            计量单位: row[2] || '',
+                            设计总量: row[3] || '',
+                            计划开始: row[4] || '',
+                            计划结束: row[5] || '',
+                            新增完成: row[6] || '',
+                            累计完成: row[7] || '',
+                            工序进度: row[8] || '',
+                            标段进度权重: row[9] || '',
+                            标段综合进度: row[10] || ''
+                        });
+                    }
+                }
+            }
+        }
+        
+        // 加载材料
+        function loadMaterials(data) {
+            document.getElementById('tableBody').innerHTML = '';
+            
+            // 动态生成表头
+            generateTableHeader(data[3] || []);
+            
+            if (data.length > 3) {
+                for (let i = 3; i < data.length; i++) {
+                    const row = data[i];
+                    if (row && row[1]) {
+                        addRowWithData({
+                            工序: row[1] || '',
+                            计量单位: row[2] || '',
+                            设计总量: row[3] || '',
+                            计划开始: '',
+                            计划结束: '',
+                            新增完成: '',
+                            累计完成: '',
+                            工序进度: '',
+                            标段进度权重: '',
+                            标段综合进度: ''
+                        });
+                    }
+                }
+            }
+        }
+        
+        // 加载现场
+        function loadSite(data) {
+            document.getElementById('tableBody').innerHTML = '';
+            
+            // 动态生成表头
+            generateTableHeader(data[3] || []);
+            
+            if (data.length > 3) {
+                for (let i = 3; i < data.length; i++) {
+                    const row = data[i];
+                    if (row && row[1]) {
+                        addRowWithData({
+                            工序: row[1] || '',
+                            计量单位: row[2] || '',
+                            设计总量: '',
+                            计划开始: '',
+                            计划结束: '',
+                            新增完成: '',
+                            累计完成: '',
+                            工序进度: '',
+                            标段进度权重: '',
+                            标段综合进度: ''
+                        });
+                    }
+                }
+            }
+        }
+        
+        // 处理工作表切换
+        function handleSheetChange(event) {
+            const sheetIndex = event.target.value;
+            loadSheetData(sheetIndex);
+        }
+        
+        // 更新工作表下拉框
+        function updateSheetSelect(sheetNames) {
+            const sheetSelect = document.getElementById('sheetSelect');
+            sheetSelect.innerHTML = '';
+            
+            sheetNames.forEach((name, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = name;
+                if (index === 0) {
+                    option.selected = true;
+                }
+                sheetSelect.appendChild(option);
+            });
+        }
+        
+        // 加载Excel数据
+        function loadExcelData() {
+            // 模拟从Excel加载的数据
+            const excelData = [
+                {
+                    工序: '桩基安装',
+                    计量单位: 'MW',
+                    设计总量: '147.658',
+                    计划开始: '2024.09.10',
+                    计划结束: '2024.12.01',
+                    新增完成: '0',
+                    累计完成: '145.19',
+                    工序进度: '0.983286',
+                    标段进度权重: '0.07',
+                    标段综合进度: '0.544004'
+                },
+                {
+                    工序: '支架安装',
+                    计量单位: 'MW',
+                    设计总量: '147.658',
+                    计划开始: '2025.08.02',
+                    计划结束: '2025.10.30',
+                    新增完成: '0',
+                    累计完成: '49.65',
+                    工序进度: '0.3362',
+                    标段进度权重: '0.25',
+                    标段综合进度: ''
+                },
+                {
+                    工序: '组件安装',
+                    计量单位: 'MW',
+                    设计总量: '147.658',
+                    计划开始: '2025.08.03',
+                    计划结束: '2025.11.15',
+                    新增完成: '13.44',
+                    累计完成: '37.59',
+                    工序进度: '0.2546',
+                    标段进度权重: '0.25',
+                    标段综合进度: ''
+                },
+                {
+                    工序: '低压线缆',
+                    计量单位: 'MW',
+                    设计总量: '147.658',
+                    计划开始: '2025.08.04',
+                    计划结束: '2025.11.20',
+                    新增完成: '0',
+                    累计完成: '147.19',
+                    工序进度: '0.996831',
+                    标段进度权重: '0.14',
+                    标段综合进度: ''
+                },
+                {
+                    工序: '高压线缆',
+                    计量单位: 'MW',
+                    设计总量: '147.658',
+                    计划开始: '2025.08.05',
+                    计划结束: '2025.10.15',
+                    新增完成: '0',
+                    累计完成: '142.23',
+                    工序进度: '0.9632',
+                    标段进度权重: '0.12',
+                    标段综合进度: ''
+                },
+                {
+                    工序: '逆变器安装',
+                    计量单位: '台',
+                    设计总量: '350',
+                    计划开始: '2025.08.06',
+                    计划结束: '2025.11.10',
+                    新增完成: '0',
+                    累计完成: '108',
+                    工序进度: '0.3086',
+                    标段进度权重: '0.04',
+                    标段综合进度: ''
+                },
+                {
+                    工序: '箱变安装',
+                    计量单位: '台',
+                    设计总量: '35',
+                    计划开始: '2025.08.07',
+                    计划结束: '2025.10.15',
+                    新增完成: '2',
+                    累计完成: '30',
+                    工序进度: '0.857',
+                    标段进度权重: '0.07',
+                    标段综合进度: ''
+                },
+                {
+                    工序: '调试工作',
+                    计量单位: '项',
+                    设计总量: '10',
+                    计划开始: '2025.08.08',
+                    计划结束: '2025.11.30',
+                    新增完成: '0',
+                    累计完成: '0',
+                    工序进度: '0',
+                    标段进度权重: '0.06',
+                    标段综合进度: ''
+                }
+            ];
+            
+            // 清空现有表格
+            document.getElementById('tableBody').innerHTML = '';
+            
+            // 添加所有数据行
+            excelData.forEach(data => {
+                addRowWithData(data);
+            });
+        }
+        
+        // 加载Excel数据
+        function loadExcelData() {
+            // 模拟从Excel加载的数据
+            const excelData = [
+                {
+                    工序: '桩基安装',
+                    计量单位: 'MW',
+                    设计总量: '147.658',
+                    计划开始: '2024.09.10',
+                    计划结束: '2024.12.01',
+                    新增完成: '0',
+                    累计完成: '145.19',
+                    工序进度: '0.983286',
+                    标段进度权重: '0.07',
+                    标段综合进度: '0.544004'
+                },
+                {
+                    工序: '支架安装',
+                    计量单位: 'MW',
+                    设计总量: '147.658',
+                    计划开始: '2025.08.02',
+                    计划结束: '2025.10.30',
+                    新增完成: '0',
+                    累计完成: '49.65',
+                    工序进度: '0.3362',
+                    标段进度权重: '0.25',
+                    标段综合进度: ''
+                },
+                {
+                    工序: '组件安装',
+                    计量单位: 'MW',
+                    设计总量: '147.658',
+                    计划开始: '2025.08.03',
+                    计划结束: '2025.11.15',
+                    新增完成: '13.44',
+                    累计完成: '37.59',
+                    工序进度: '0.2546',
+                    标段进度权重: '0.25',
+                    标段综合进度: ''
+                },
+                {
+                    工序: '低压线缆',
+                    计量单位: 'MW',
+                    设计总量: '147.658',
+                    计划开始: '2025.08.04',
+                    计划结束: '2025.11.20',
+                    新增完成: '0',
+                    累计完成: '147.19',
+                    工序进度: '0.996831',
+                    标段进度权重: '0.14',
+                    标段综合进度: ''
+                },
+                {
+                    工序: '高压线缆',
+                    计量单位: 'MW',
+                    设计总量: '147.658',
+                    计划开始: '2025.08.05',
+                    计划结束: '2025.10.15',
+                    新增完成: '0',
+                    累计完成: '142.23',
+                    工序进度: '0.9632',
+                    标段进度权重: '0.12',
+                    标段综合进度: ''
+                },
+                {
+                    工序: '逆变器安装',
+                    计量单位: '台',
+                    设计总量: '350',
+                    计划开始: '2025.08.06',
+                    计划结束: '2025.11.10',
+                    新增完成: '0',
+                    累计完成: '108',
+                    工序进度: '0.3086',
+                    标段进度权重: '0.04',
+                    标段综合进度: ''
+                },
+                {
+                    工序: '箱变安装',
+                    计量单位: '台',
+                    设计总量: '35',
+                    计划开始: '2025.08.07',
+                    计划结束: '2025.10.15',
+                    新增完成: '2',
+                    累计完成: '30',
+                    工序进度: '0.857',
+                    标段进度权重: '0.07',
+                    标段综合进度: ''
+                },
+                {
+                    工序: '调试工作',
+                    计量单位: '项',
+                    设计总量: '10',
+                    计划开始: '2025.08.08',
+                    计划结束: '2025.11.30',
+                    新增完成: '0',
+                    累计完成: '0',
+                    工序进度: '0',
+                    标段进度权重: '0.06',
+                    标段综合进度: ''
+                }
+            ];
+            
+            // 清空现有表格
+            document.getElementById('tableBody').innerHTML = '';
+            
+            // 添加所有数据行
+            excelData.forEach(data => {
+                addRowWithData(data);
+            });
+        }
+
+        // 添加行
+        function addRow() {
+            const tbody = document.getElementById('tableBody');
+            const rowId = nextRowId++;
+            
+            const row = document.createElement('tr');
+            row.dataset.rowId = rowId;
+            
+            // 操作列 - 根据用户偏好，将操作按钮显示为三个点的图标形式
+            const actionCell = document.createElement('td');
+            actionCell.innerHTML = `
+                <div class="action-buttons">
+                    <button class="btn btn-light btn-sm delete-row-btn" title="操作">
+                        <i class="bi bi-three-dots"></i>
+                    </button>
+                </div>
+            `;
+            
+            row.appendChild(actionCell);
+            
+            // 数据列 - 根据表头动态生成
+            const headerRowElement = document.getElementById('headerRow');
+            // 跳过操作列和图片列
+            for (let i = 1; i < headerRowElement.children.length - 1; i++) {
+                const headerCell = headerRowElement.children[i];
+                const colName = headerCell.textContent;
+                const cell = document.createElement('td');
+                cell.className = 'editable-cell';
+                cell.contentEditable = true;
+                cell.dataset.field = colName;
+                cell.textContent = '';
+                row.appendChild(cell);
+            }
+            
+            // 图片列
+            const imageCell = document.createElement('td');
+            imageCell.innerHTML = `
+                <div class="file-upload-cell btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-image"></i> 上传
+                    <input type="file" class="image-upload-input" accept="image/*">
+                </div>
+                <div class="image-preview-container mt-1"></div>
+                <div class="upload-progress">
+                    <div class="upload-progress-bar"></div>
+                </div>
+            `;
+            row.appendChild(imageCell);
+            
+            tbody.appendChild(row);
+            
+            // 绑定操作事件
+            row.querySelector('.delete-row-btn').addEventListener('click', function() {
+                if (confirm('确定要删除这一行吗？')) {
+                    row.remove();
+                }
+            });
+            
+            // 绑定图片上传事件
+            const imageInput = row.querySelector('.image-upload-input');
+            imageInput.addEventListener('change', function(e) {
+                handleImageUpload(e, row);
+            });
+            
+            // 绑定单元格编辑事件
+            const editableCells = row.querySelectorAll('.editable-cell');
+            editableCells.forEach(cell => {
+                cell.addEventListener('blur', function() {
+                    // 可以在这里添加数据验证或保存逻辑
+                });
+            });
+        }
+
+        // 添加列
+        function addColumn() {
+            const headerRow = document.getElementById('headerRow');
+            const tbody = document.getElementById('tableBody');
+            
+            const colId = nextColId++;
+            const colName = `自定义列${colId}`;
+            
+            // 添加表头
+            const th = document.createElement('th');
+            th.textContent = colName;
+            th.dataset.colId = colId;
+            
+            // 根据用户偏好，将操作按钮显示为三个点的图标形式
+            const actionBtn = document.createElement('button');
+            actionBtn.className = 'btn btn-light btn-sm';
+            actionBtn.innerHTML = '<i class="bi bi-three-dots"></i>';
+            actionBtn.title = '操作';
+            th.appendChild(actionBtn);
+            
+            // 在图片列前插入新列
+            const imageHeader = headerRow.lastElementChild;
+            headerRow.insertBefore(th, imageHeader);
+            
+            // 更新所有行以包含新列
+            const rows = tbody.querySelectorAll('tr');
+            rows.forEach(row => {
+                const cell = document.createElement('td');
+                cell.className = 'editable-cell';
+                cell.contentEditable = true;
+                cell.dataset.field = colName;
+                cell.textContent = '';
+                
+                // 在图片列前插入新列
+                const imageCell = row.lastElementChild;
+                row.insertBefore(cell, imageCell);
+                
+                // 绑定编辑事件
+                cell.addEventListener('blur', function() {
+                    // 可以在这里添加数据验证或保存逻辑
+                });
+            });
+            
+            // 绑定操作事件
+            actionBtn.addEventListener('click', function() {
+                if (confirm(`确定要删除列 "${colName}" 吗？`)) {
+                    deleteColumn(colId);
+                }
+            });
+            
+            showToast('成功', `已添加新列: ${colName}`, 'success');
+        }
+
+        // 删除列
+        function deleteColumn(colId) {
+            const headerRow = document.getElementById('headerRow');
+            const tbody = document.getElementById('tableBody');
+            
+            // 删除表头
+            const th = headerRow.querySelector(`th[data-col-id="${colId}"]`);
+            if (th) {
+                const fieldName = th.textContent;
+                th.remove();
+                
+                // 删除数据列
+                const rows = tbody.querySelectorAll('tr');
+                rows.forEach(row => {
+                    const cell = row.querySelector(`td[data-field="${fieldName}"]`);
+                    if (cell) {
+                        cell.remove();
+                    }
+                });
+            }
+        }
+        
+        // 根据表头动态添加空行
+        function addEmptyRow() {
+            const tbody = document.getElementById('tableBody');
+            const rowId = nextRowId++;
+            
+            const row = document.createElement('tr');
+            row.dataset.rowId = rowId;
+            
+            // 操作列 - 根据用户偏好，将操作按钮显示为三个点的图标形式
+            const actionCell = document.createElement('td');
+            actionCell.innerHTML = `
+                <div class="action-buttons">
+                    <button class="btn btn-light btn-sm delete-row-btn" title="操作">
+                        <i class="bi bi-three-dots"></i>
+                    </button>
+                </div>
+            `;
+            row.appendChild(actionCell);
+            
+            // 数据列 - 根据表头动态生成
+            const headerRowElement = document.getElementById('headerRow');
+            // 跳过操作列和图片列
+            for (let i = 1; i < headerRowElement.children.length - 1; i++) {
+                const headerCell = headerRowElement.children[i];
+                const colName = headerCell.textContent;
+                const cell = document.createElement('td');
+                cell.className = 'editable-cell';
+                cell.contentEditable = true;
+                cell.dataset.field = colName;
+                cell.textContent = '';
+                row.appendChild(cell);
+            }
+            
+            // 图片列
+            const imageCell = document.createElement('td');
+            imageCell.innerHTML = `
+                <div class="file-upload-cell btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-image"></i> 上传
+                    <input type="file" class="image-upload-input" accept="image/*">
+                </div>
+                <div class="image-preview-container mt-1"></div>
+                <div class="upload-progress">
+                    <div class="upload-progress-bar"></div>
+                </div>
+            `;
+            row.appendChild(imageCell);
+            
+            tbody.appendChild(row);
+            
+            // 绑定操作事件
+            row.querySelector('.delete-row-btn').addEventListener('click', function() {
+                if (confirm('确定要删除这一行吗？')) {
+                    row.remove();
+                }
+            });
+            
+            // 绑定图片上传事件
+            const imageInput = row.querySelector('.image-upload-input');
+            imageInput.addEventListener('change', function(e) {
+                handleImageUpload(e, row);
+            });
+            
+            // 绑定单元格编辑事件
+            const editableCells = row.querySelectorAll('.editable-cell');
+            editableCells.forEach(cell => {
+                cell.addEventListener('blur', function() {
+                    // 可以在这里添加数据验证或保存逻辑
+                });
+            });
+        }
+
+        // 处理Excel上传
+        function handleExcelUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const fileStatus = document.getElementById('fileStatus');
+            fileStatus.innerHTML = '<span class="text-primary">正在读取文件...</span>';
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    
+                    // 保存工作簿数据
+                    workbookData = [];
+                    for (let i = 0; i < workbook.SheetNames.length; i++) {
+                        const sheetName = workbook.SheetNames[i];
+                        const worksheet = workbook.Sheets[sheetName];
+                        const jsonData = XLSX.utils.sheet_to_json(worksheet, {header: 1, defval: ''});
+                        workbookData.push({
+                            name: sheetName,
+                            data: jsonData
+                        });
+                    }
+                    
+                    // 更新工作表下拉框
+                    updateSheetSelect(workbook.SheetNames);
+                    
+                    // 加载第一个工作表
+                    loadSheetData(0);
+                    
+                    fileStatus.innerHTML = '<span class="text-success">文件读取成功</span>';
+                    showToast('成功', 'Excel文件已成功加载到表格中', 'success');
+                    
+                    // 显示所有工作表内容的摘要和结构分析
+                    displayAllSheetContents();
+                    analyzeAllSheetsStructure();
+                } catch (error) {
+                    console.error('解析Excel文件时出错:', error);
+                    fileStatus.innerHTML = '<span class="text-danger">文件解析失败</span>';
+                    showToast('错误', '解析Excel文件时出错: ' + error.message, 'error');
+                }
+            };
+            
+            reader.onerror = function() {
+                fileStatus.innerHTML = '<span class="text-danger">文件读取失败</span>';
+                showToast('错误', '文件读取失败', 'error');
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+        
+        // 分析所有工作表的结构
+        function analyzeAllSheetsStructure() {
+            if (!workbookData || workbookData.length === 0) return;
+            
+            console.log('开始分析所有工作表结构:');
+            workbookData.forEach((sheet, index) => {
+                const analysis = analyzeTableStructure(sheet.data);
+                console.log(`工作表 ${index} (${sheet.name}) 结构分析:`, analysis);
+            });
+        }
+        
+        // 添加带数据的行
+        function addRowWithData(data) {
+            const tbody = document.getElementById('tableBody');
+            const rowId = nextRowId++;
+            
+            const row = document.createElement('tr');
+            row.dataset.rowId = rowId;
+            
+            // 操作列 - 根据用户偏好，将操作按钮显示为三个点的图标形式
+            const actionCell = document.createElement('td');
+            actionCell.innerHTML = `
+                <div class="action-buttons">
+                    <button class="btn btn-light btn-sm delete-row-btn" title="操作">
+                        <i class="bi bi-three-dots"></i>
+                    </button>
+                </div>
+            `;
+            row.appendChild(actionCell);
+            
+            // 数据列 - 根据表头动态生成
+            const headerRowElement = document.getElementById('headerRow');
+            // 跳过操作列和图片列
+            for (let i = 1; i < headerRowElement.children.length - 1; i++) {
+                const headerCell = headerRowElement.children[i];
+                const colName = headerCell.textContent;
+                const cell = document.createElement('td');
+                cell.className = 'editable-cell';
+                cell.contentEditable = true;
+                cell.dataset.field = colName;
+                cell.textContent = data[colName] || '';
+                row.appendChild(cell);
+            }
+            
+            // 图片列
+            const imageCell = document.createElement('td');
+            imageCell.innerHTML = `
+                <div class="file-upload-cell btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-image"></i> 上传
+                    <input type="file" class="image-upload-input" accept="image/*">
+                </div>
+                <div class="image-preview-container mt-1"></div>
+                <div class="upload-progress">
+                    <div class="upload-progress-bar"></div>
+                </div>
+            `;
+            row.appendChild(imageCell);
+            
+            tbody.appendChild(row);
+            
+            // 绑定操作事件
+            row.querySelector('.delete-row-btn').addEventListener('click', function() {
+                if (confirm('确定要删除这一行吗？')) {
+                    row.remove();
+                }
+            });
+            
+            // 绑定图片上传事件
+            const imageInput = row.querySelector('.image-upload-input');
+            imageInput.addEventListener('change', function(e) {
+                handleImageUpload(e, row);
+            });
+            
+            // 绑定单元格编辑事件
+            const editableCells = row.querySelectorAll('.editable-cell');
+            editableCells.forEach(cell => {
+                cell.addEventListener('blur', function() {
+                    // 可以在这里添加数据验证或保存逻辑
+                });
+            });
+        }
+
+        // 处理图片上传
+        function handleImageUpload(event, row) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const previewContainer = row.querySelector('.image-preview-container');
+            const progressBar = row.querySelector('.upload-progress-bar');
+            
+            // 显示上传进度
+            progressBar.style.width = '30%';
+            
+            // 模拟上传过程
+            setTimeout(() => {
+                progressBar.style.width = '70%';
+                
+                setTimeout(() => {
+                    progressBar.style.width = '100%';
+                    
+                    // 显示预览
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewContainer.innerHTML = `
+                            <img src="${e.target.result}" class="image-preview" alt="Preview">
+                        `;
+                        
+                        // 绑定预览点击事件
+                        const previewImg = previewContainer.querySelector('.image-preview');
+                        previewImg.addEventListener('click', function() {
+                            document.getElementById('previewImage').src = e.target.result;
+                            new bootstrap.Modal(document.getElementById('imageModal')).show();
+                        });
+                        
+                        // 根据用户偏好，保持显示100%的最终状态
+                        // 不重置进度条
+                    };
+                    reader.readAsDataURL(file);
+                }, 1000);
+            }, 500);
+        }
+
+        // 保存到数据库
+        function saveToDatabase() {
+            // 收集表格数据
+            const data = collectTableData();
+            
+            // 这里应该发送数据到后端API
+            console.log('保存到数据库的数据:', data);
+            
+            // 模拟保存过程
+            const saveBtn = document.getElementById('saveToDatabaseBtn');
+            const originalText = saveBtn.innerHTML;
+            saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> 保存中...';
+            saveBtn.disabled = true;
+            
+            setTimeout(() => {
+                saveBtn.innerHTML = originalText;
+                saveBtn.disabled = false;
+                alert('成功: 数据已保存到数据库');
+            }, 2000);
+        }
+
+        // 收集表格数据
+        function collectTableData() {
+            const data = [];
+            const rows = document.querySelectorAll('#tableBody tr');
+            
+            rows.forEach(row => {
+                const rowData = {
+                    id: row.dataset.rowId
+                };
+                
+                const cells = row.querySelectorAll('td');
+                // 跳过操作列（索引0）和图片列（最后一个）
+                for (let i = 1; i < cells.length - 1; i++) {
+                    const cell = cells[i];
+                    const field = cell.dataset.field;
+                    if (field) {
+                        rowData[field] = cell.textContent;
+                    }
+                }
+                
+                data.push(rowData);
+            });
+            
+            return data;
+        }
+
+        // 导出到Excel
+        function exportToExcel() {
+            // 收集表格数据
+            const data = collectTableData();
+            
+            if (data.length === 0) {
+                showToast('提示', '没有数据可以导出', 'warning');
+                return;
+            }
+            
+            // 创建工作簿
+            const wb = XLSX.utils.book_new();
+            
+            // 转换数据格式
+            const wsData = [];
+            
+            // 添加表头
+            if (data.length > 0) {
+                const headers = ['ID', ...Object.keys(data[0]).filter(key => key !== 'id')];
+                wsData.push(headers);
+            }
+            
+            // 添加数据行
+            data.forEach(row => {
+                const rowData = [row.id];
+                Object.keys(row).forEach(key => {
+                    if (key !== 'id') {
+                        rowData.push(row[key]);
+                    }
+                });
+                wsData.push(rowData);
+            });
+            
+            // 创建工作表
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+            
+            // 添加工作表到工作簿
+            XLSX.utils.book_append_sheet(wb, ws, '工程日报');
+            
+            // 导出文件
+            XLSX.writeFile(wb, '工程日报信息.xlsx');
+            
+            showToast('成功', 'Excel文件已导出', 'success');
+        }
+
+        // 显示提示消息
+        function showToast(title, message, type) {
+            // 根据用户偏好，使用浏览器原生alert模式进行前端提示
+            alert(`${title}: ${message}`);
+        }
+        
+        // 获取所有工作表的内容
+        function getAllSheetContents() {
+            if (!workbookData || workbookData.length === 0) {
+                console.log('没有加载任何工作簿数据');
+                return [];
+            }
+            
+            const allSheetContents = [];
+            
+            // 遍历所有工作表
+            for (let i = 0; i < workbookData.length; i++) {
+                const sheet = workbookData[i];
+                allSheetContents.push({
+                    index: i,
+                    name: sheet.name,
+                    rowCount: sheet.data.length,
+                    columnCount: sheet.data.length > 0 ? Math.max(...sheet.data.map(row => row.length)) : 0,
+                    // 只显示前5行作为预览
+                    previewData: sheet.data.slice(0, 5)
+                });
+            }
+            
+            return allSheetContents;
+        }
+        
+        // 显示所有工作表内容的摘要
+        function displayAllSheetContents() {
+            const allContents = getAllSheetContents();
+            console.log('所有工作表内容摘要:');
+            allContents.forEach(sheet => {
+                console.log(`工作表 ${sheet.index}: ${sheet.name}`);
+                console.log(`  行数: ${sheet.rowCount}, 列数: ${sheet.columnCount}`);
+                console.log(`  前5行预览:`, sheet.previewData);
+            });
+            return allContents;
+        }
+        
+        // 识别表格内容结构
+        function analyzeTableStructure(data) {
+            if (!data || data.length === 0) {
+                return { type: 'empty', structure: {} };
+            }
+            
+            // 检查是否为单列数据格式
+            const isSingleColumn = checkIfSingleColumnData(data);
+            if (isSingleColumn) {
+                return analyzeSingleColumnStructure(data);
+            }
+            
+            // 检查是否包含多个逻辑部分
+            const multiSection = detectMultiSectionTable(data);
+            if (multiSection.hasMultipleSections) {
+                return {
+                    type: 'multi-section',
+                    structure: multiSection
+                };
+            }
+            
+            // 检查是否为标准表格（有表头和数据行）
+            const standardTable = detectStandardTable(data);
+            if (standardTable.isStandard) {
+                return {
+                    type: 'standard',
+                    structure: standardTable
+                };
+            }
+            
+            // 默认返回原始数据结构
+            return {
+                type: 'raw',
+                structure: {
+                    rows: data.length,
+                    maxCols: data.length > 0 ? Math.max(...data.map(row => row.length)) : 0
+                }
+            };
+        }
+        
+        // 检测多部分表格
+        function detectMultiSectionTable(data) {
+            const sections = [];
+            let currentSection = null;
+            let rowIndex = 0;
+            
+            while (rowIndex < data.length) {
+                const row = data[rowIndex];
+                
+                // 检查是否为标题行（单个非空单元格）
+                if (row.length === 1 && row[0]) {
+                    // 保存之前的节
+                    if (currentSection) {
+                        sections.push(currentSection);
+                    }
+                    
+                    // 创建新节
+                    currentSection = {
+                        title: row[0],
+                        startRow: rowIndex,
+                        headerRow: null,
+                        dataRows: []
+                    };
+                } 
+                // 检查是否为表头行（多个单元格，通常在标题行之后）
+                else if (row.length > 1 && currentSection && !currentSection.headerRow) {
+                    currentSection.headerRow = rowIndex;
+                } 
+                // 数据行
+                else if (row.length > 1 && currentSection) {
+                    currentSection.dataRows.push(rowIndex);
+                }
+                
+                rowIndex++;
+            }
+            
+            // 保存最后一个节
+            if (currentSection) {
+                sections.push(currentSection);
+            }
+            
+            return {
+                hasMultipleSections: sections.length > 1,
+                sections: sections,
+                sectionCount: sections.length
+            };
+        }
+        
+        // 检测标准表格
+        function detectStandardTable(data) {
+            if (data.length < 2) {
+                return { isStandard: false };
+            }
+            
+            // 查找表头行（第一个多列行）
+            let headerRowIndex = -1;
+            for (let i = 0; i < Math.min(data.length, 5); i++) {
+                if (data[i].length > 1) {
+                    headerRowIndex = i;
+                    break;
+                }
+            }
+            
+            if (headerRowIndex === -1) {
+                return { isStandard: false };
+            }
+            
+            // 检查是否有数据行
+            let dataRowCount = 0;
+            for (let i = headerRowIndex + 1; i < data.length; i++) {
+                if (data[i].length > 1) {
+                    dataRowCount++;
+                }
+            }
+            
+            return {
+                isStandard: dataRowCount > 0,
+                headerRow: headerRowIndex,
+                dataRowCount: dataRowCount,
+                totalRows: data.length
+            };
+        }
+        
+        // 分析单列表格结构
+        function analyzeSingleColumnStructure(data) {
+            const sections = [];
+            let currentSection = null;
+            let rowIndex = 0;
+            
+            while (rowIndex < data.length) {
+                const row = data[rowIndex];
+                
+                // 标题行（单个非空元素）
+                if (row.length === 1 && row[0] !== undefined && row[0] !== '') {
+                    // 保存之前的节
+                    if (currentSection) {
+                        sections.push(currentSection);
+                    }
+                    
+                    // 创建新节
+                    currentSection = {
+                        title: row[0],
+                        titleRow: rowIndex,
+                        content: []
+                    };
+                } 
+                // 内容行
+                else if (currentSection) {
+                    currentSection.content.push({
+                        row: rowIndex,
+                        data: row
+                    });
+                }
+                
+                rowIndex++;
+            }
+            
+            // 保存最后一个节
+            if (currentSection) {
+                sections.push(currentSection);
+            }
+            
+            return {
+                type: 'single-column',
+                structure: {
+                    sections: sections,
+                    sectionCount: sections.length
+                }
+            };
+        }
+        
+        // 根据分析结果加载表格数据
+        function loadTableByStructure(sheetIndex) {
+            if (!workbookData || workbookData.length === 0) return;
+            
+            const sheet = workbookData[sheetIndex];
+            if (!sheet) return;
+            
+            // 分析表格结构
+            const analysis = analyzeTableStructure(sheet.data);
+            console.log('表格结构分析结果:', analysis);
+            
+            // 根据结构类型加载数据
+            switch (analysis.type) {
+                case 'multi-section':
+                    loadMultiSectionTable(sheet.data, analysis.structure);
+                    break;
+                case 'single-column':
+                    loadSingleColumnTable(sheet.data, analysis.structure);
+                    break;
+                case 'standard':
+                    loadStandardTable(sheet.data, analysis.structure);
+                    break;
+                default:
+                    // 使用原始显示方法
+                    loadSheetData(sheetIndex);
+            }
+        }
+        
+        // 加载多节表格
+        function loadMultiSectionTable(data, structure) {
+            console.log('加载多节表格:', structure);
+            
+            // 显示主表格
+            document.getElementById('mainTableSection').style.display = 'block';
+            document.getElementById('weatherSection').style.display = 'none';
+            document.getElementById('laborSection').style.display = 'none';
+            
+            // 清空现有表格
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            // 获取表头元素
+            const headerRowElement = document.getElementById('headerRow');
+            
+            // 保留操作列和图片列
+            const actionHeader = headerRowElement.firstElementChild;
+            const imageHeader = headerRowElement.lastElementChild;
+            
+            // 清除除操作列和图片列外的所有列
+            while (headerRowElement.children.length > 2) {
+                headerRowElement.removeChild(headerRowElement.children[1]);
+            }
+            
+            // 处理每个节
+            structure.sections.forEach((section, index) => {
+                // 显示节标题
+                const titleRow = document.createElement('tr');
+                const titleCell = document.createElement('td');
+                titleCell.colSpan = Math.max(12, section.content.length > 0 ? section.content[0].data.length + 2 : 12);
+                titleCell.innerHTML = `<h4 style="text-align: center; margin: 15px 0 5px 0;">${section.title}</h4>`;
+                titleCell.style.fontWeight = 'bold';
+                titleCell.style.backgroundColor = '#f8f9fa';
+                titleRow.appendChild(titleCell);
+                tbody.appendChild(titleRow);
+                
+                // 如果有内容，处理表头和数据
+                if (section.content.length > 0) {
+                    // 查找表头（第一个内容行）
+                    const headerRow = section.content[0].data;
+                    
+                    // 仅对第一个节生成表头
+                    if (index === 0) {
+                        // 生成表头
+                        for (let i = 0; i < headerRow.length && i < 20; i++) {
+                            const th = document.createElement('th');
+                            th.textContent = headerRow[i] !== undefined ? headerRow[i] : '';
+                            headerRowElement.insertBefore(th, imageHeader);
+                        }
+                    }
+                    
+                    // 添加数据行
+                    section.content.forEach((content, contentIndex) => {
+                        // 跳过表头行（第一个内容行）
+                        if (contentIndex > 0) {
+                            addRowWithRawData(content.data);
+                        }
+                    });
+                }
+            });
+        }
+        
+        // 加载单列表格
+        function loadSingleColumnTable(data, structure) {
+            console.log('加载单列表格:', structure);
+            // 使用已有的单列数据处理方法
+            displaySingleColumnData(data);
+        }
+        
+        // 加载标准表格
+        function loadStandardTable(data, structure) {
+            console.log('加载标准表格:', structure);
+            
+            // 显示主表格
+            document.getElementById('mainTableSection').style.display = 'block';
+            document.getElementById('weatherSection').style.display = 'none';
+            document.getElementById('laborSection').style.display = 'none';
+            
+            // 清空现有表格
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            // 获取表头元素
+            const headerRowElement = document.getElementById('headerRow');
+            
+            // 保留操作列和图片列
+            const actionHeader = headerRowElement.firstElementChild;
+            const imageHeader = headerRowElement.lastElementChild;
+            
+            // 清除除操作列和图片列外的所有列
+            while (headerRowElement.children.length > 2) {
+                headerRowElement.removeChild(headerRowElement.children[1]);
+            }
+            
+            // 检查是否有标题（单列行在多列行之前）
+            let titleRowIndex = -1;
+            let headerRowIndex = structure.headerRow;
+            
+            // 在表头行之前查找标题
+            for (let i = 0; i < headerRowIndex; i++) {
+                if (data[i].length === 1 && data[i][0]) {
+                    titleRowIndex = i;
+                    break;
+                }
+            }
+            
+            // 如果找到了标题行
+            if (titleRowIndex !== -1) {
+                // 在表格上方显示标题
+                const titleRow = document.createElement('tr');
+                const titleCell = document.createElement('td');
+                titleCell.colSpan = Math.max(12, data[headerRowIndex].length + 2);
+                titleCell.innerHTML = `<h4 style="text-align: center; margin: 10px 0;">${data[titleRowIndex][0]}</h4>`;
+                titleCell.style.fontWeight = 'bold';
+                titleRow.appendChild(titleCell);
+                tbody.appendChild(titleRow);
+            }
+            
+            // 生成表头
+            const headerRow = data[headerRowIndex];
+            for (let i = 0; i < headerRow.length && i < 20; i++) {
+                const th = document.createElement('th');
+                th.textContent = headerRow[i] !== undefined ? headerRow[i] : '';
+                headerRowElement.insertBefore(th, imageHeader);
+            }
+            
+            // 添加数据行（表头行之后的所有多列行）
+            for (let i = headerRowIndex + 1; i < data.length; i++) {
+                if (data[i].length > 1) {
+                    addRowWithRawData(data[i]);
+                }
+            }
+        }
+        
+        // 加载基础信息
+        function loadBasicInformation(data) {
+            // 隐藏主表格，显示天气和劳动力表格
+            document.getElementById('mainTableSection').style.display = 'none';
+            document.getElementById('weatherSection').style.display = 'block';
+            document.getElementById('laborSection').style.display = 'block';
+            
+            // 清空现有表格
+            document.getElementById('weatherTableBody').innerHTML = '';
+            document.getElementById('laborTableBody').innerHTML = '';
+            
+            if (data.length > 0) {
+                // 检查是否为单列数据格式
+                const isSingleColumnData = checkIfSingleColumnData(data);
+                
+                if (isSingleColumnData) {
+                    // 处理单列数据
+                    loadSingleColumnBasicInfo(data);
+                    return;
+                }
+                
+                // 处理天气信息（第1行，索引为0）
+                if (data[0]) {
+                    // 生成天气表头
+                    generateSpecificTableHeader(document.getElementById('weatherHeaderRow'), data[0]);
+                    // 添加天气数据行
+                    addRowToSpecificTable(document.getElementById('weatherTableBody'), data[0], 'weather');
+                }
+                
+                // 处理劳动力统计信息（从第2行开始，索引为1）
+                if (data.length > 1) {
+                    // 生成劳动力表头（使用第1行作为表头）
+                    generateSpecificTableHeader(document.getElementById('laborHeaderRow'), data[0]);
+                    // 添加劳动力数据行
+                    for (let i = 1; i < data.length; i++) {
+                        const row = data[i];
+                        if (row && row.some(cell => cell !== undefined && cell !== '')) { // 只有当行有数据时才添加
+                            addRowToSpecificTable(document.getElementById('laborTableBody'), row, 'labor');
+                        }
+                    }
+                }
+            }
+        }
+        
+        // 加载单列格式的基础信息
+        function loadSingleColumnBasicInfo(data) {
+            // 清空现有表格
+            document.getElementById('weatherTableBody').innerHTML = '';
+            document.getElementById('laborTableBody').innerHTML = '';
+            
+            // 查找标题行和数据组
+            let dataIndex = 0;
+            
+            // 处理天气信息部分
+            if (dataIndex < data.length) {
+                // 查找天气部分的标题
+                while (dataIndex < data.length && (data[dataIndex].length !== 1 || 
+                       data[dataIndex][0] === undefined || data[dataIndex][0] === '')) {
+                    dataIndex++;
+                }
+                
+                // 显示天气标题
+                if (dataIndex < data.length) {
+                    const weatherTitleRow = document.createElement('tr');
+                    const weatherTitleCell = document.createElement('td');
+                    weatherTitleCell.colSpan = 12;
+                    weatherTitleCell.innerHTML = `<h5 style="text-align: center; margin: 10px 0;">${data[dataIndex][0]}</h5>`;
+                    weatherTitleCell.style.fontWeight = 'bold';
+                    weatherTitleRow.appendChild(weatherTitleCell);
+                    document.getElementById('weatherTableBody').appendChild(weatherTitleRow);
+                    dataIndex++;
+                }
+                
+                // 查找天气表头
+                while (dataIndex < data.length && data[dataIndex].length <= 1) {
+                    dataIndex++;
+                }
+                
+                if (dataIndex < data.length) {
+                    // 生成天气表头
+                    generateSpecificTableHeader(document.getElementById('weatherHeaderRow'), data[dataIndex]);
+                    dataIndex++;
+                    
+                    // 添加天气数据行
+                    if (dataIndex < data.length && data[dataIndex].length > 1) {
+                        addRowToSpecificTable(document.getElementById('weatherTableBody'), data[dataIndex], 'weather');
+                        dataIndex++;
+                    }
+                }
+            }
+            
+            // 处理劳动力统计信息部分
+            if (dataIndex < data.length) {
+                // 查找劳动力部分的标题
+                while (dataIndex < data.length && (data[dataIndex].length !== 1 || 
+                       data[dataIndex][0] === undefined || data[dataIndex][0] === '')) {
+                    dataIndex++;
+                }
+                
+                // 显示劳动力标题
+                if (dataIndex < data.length) {
+                    const laborTitleRow = document.createElement('tr');
+                    const laborTitleCell = document.createElement('td');
+                    laborTitleCell.colSpan = 12;
+                    laborTitleCell.innerHTML = `<h5 style="text-align: center; margin: 10px 0;">${data[dataIndex][0]}</h5>`;
+                    laborTitleCell.style.fontWeight = 'bold';
+                    laborTitleRow.appendChild(laborTitleCell);
+                    document.getElementById('laborTableBody').appendChild(laborTitleRow);
+                    dataIndex++;
+                }
+                
+                // 查找劳动力表头
+                while (dataIndex < data.length && data[dataIndex].length <= 1) {
+                    dataIndex++;
+                }
+                
+                if (dataIndex < data.length) {
+                    // 生成劳动力表头
+                    generateSpecificTableHeader(document.getElementById('laborHeaderRow'), data[dataIndex]);
+                    dataIndex++;
+                    
+                    // 添加劳动力数据行
+                    for (let i = dataIndex; i < data.length; i++) {
+                        if (data[i].length > 1) {
+                            addRowToSpecificTable(document.getElementById('laborTableBody'), data[i], 'labor');
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>

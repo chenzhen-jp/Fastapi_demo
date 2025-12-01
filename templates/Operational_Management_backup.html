@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <style>
+    body {
+      font-family: 'Microsoft YaHei', sans-serif;
+      background-color: white;
+      overflow: hidden; /* 防止出现双重滚动条 */
+    }
+
+    /* 侧边栏样式 */
+    .sidebar {
+      height: 100vh; /* 减去顶部导航栏高度 */
+      background-color: #1a1a1a;
+      color: white;
+      box-shadow: 2px 0 5px rgba(0,0,0,0.2);
+      overflow-y: auto;
+      position: fixed;
+      top: 1px; /* 顶部导航栏高度 */
+      left: 0;
+      width: 250px;
+      z-index: 100;
+    }
+
+    .sidebar-header {
+      padding: 15px;
+      text-align: center;
+      border-bottom: 1px solid #333;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .sidebar-menu li {
+      padding: 10px 15px;
+      border-bottom: 1px solid #333;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .sidebar-menu li:hover {
+      background-color: #2a2a2a;
+    }
+
+    .sidebar-menu li.active {
+      background-color: #4CAF50;
+      color: white;
+    }
+
+    .sidebar-menu li i {
+      margin-right: 10px;
+    }
+
+    /* 主内容区样式 */
+    .main-content {
+      margin-left: 250px; /* 与侧边栏宽度一致 */
+      margin-top: 1px; /* 与顶部导航栏高度一致 */
+      height: 100vh; /* 减去顶部导航栏高度 */
+      overflow-y: auto;
+      padding: 2px;
+      background-color: #1a1a1a;
+      color: white;
+      overflow-y: auto;
+    }
+    .company-name {
+      font-size: 18px;
+      font-weight: bold;
+      color: #FF6B6B;
+    }
+
+    .system-name {
+      font-size: 24px;
+      font-weight: bold;
+      color: #4CAF50;
+    }
+
+    .language-select {
+      background-color: #333;
+      border: none;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .dropdown-toggle {
+      background-color: #333;
+      border: none;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .table-container {
+      margin-top: 20px;
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      overflow: hidden;
+      height: calc(100% - 40px); /* 减去padding */
+    }
+
+    .content-section {
+      height: 100%;
+    }
+
+    .content-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .table {
+      margin: 0;
+      border-collapse: collapse;
+    }
+
+    .table th {
+      background-color: #2a2a2a;
+      color: white;
+      padding: 12px;
+      text-align: left;
+    }
+
+    .table td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .table tr:hover {
+      background-color: #f5f5f5;
+    }
+
+    .btn-primary {
+      background-color: #4CAF50;
+      border-color: #4CAF50;
+    }
+
+    .btn-primary:hover {
+      background-color: #45a049;
+    }
+
+    .btn-secondary {
+      background-color: #6c757d;
+      border-color: #6c757d;
+    }
+
+    .btn-secondary:hover {
+      background-color: #545b62;
+    }
+
+    .btn-danger {
+      background-color: #f44336;
+      border-color: #f44336;
+    }
+
+    .btn-danger:hover {
+      background-color: #d32f2f;
+    }
+
+    .status {
+      font-weight: bold;
+    }
+
+    .status-success {
+      color: #4CAF50;
+    }
+
+    .status-warning {
+      color: #FFC107;
+    }
+
+    .status-error {
+      color: #f44336;
+    }
+
+    .pagination {
+      margin-top: 20px;
+      justify-content: center;
+    }
+
+    .page-item.active .page-link {
+      background-color: #4CAF50;
+      border-color: #4CAF50;
+      color: white;
+    }
+
+    .page-link {
+      color: #4CAF50;
+    }
+
+    .page-link:hover {
+      background-color: #e8f5e8;
+    }
+
+    /* 添加区域选择器样式 */
+    .region-selector {
+      margin-left: 15px;
+    }
+
+    .region-selector label {
+      margin-right: 10px;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <!-- 侧边栏 -->
+  <div class="sidebar">
+    <ul class="sidebar-menu">
+      <li onclick="switchToMobileTasks()" ><i class="fas fa-tasks"></i> 业务管理</li>
+      <!-- 添加子菜单 -->
+      <div id="taskSubMenu" style="display: none; padding-left: 20px; background-color: #2a2a2a;">
+        <li onclick="switchToTaskAddDirect()" style="padding: 5px 15px; font-size: 14px;"><i class="fas fa-plus"></i> 计划管理</li>
+        <li onclick="switchToTaskInProgress()" style="padding: 5px 15px; font-size: 14px;"><i class="fas fa-running"></i> 任务管理</li>
+      </div>
+      <li onclick="switchToReports()"><i class="fas fa-file-pdf"></i> 报告管理</li>
+        <div id="reportSubMenu" style="display: none; padding-left: 20px; background-color: #2a2a2a;">
+        <li onclick="switchToReportDirect()" style="padding: 5px 15px; font-size: 14px;"><i class="fas fa-plus"></i> 无人机报告管理</li>
+        <li onclick="switchToReportProgress()" style="padding: 5px 15px; font-size: 14px;"><i class="fas fa-running"></i> 项目报告管理</li>
+      </div>
+    </ul>
+  </div>
+
+  <!-- 主内容区 -->
+  <div class="main-content">
+    <div id="contentContainer" class="table-container">
+      <!-- 默认显示的内容 -->
+
+      <div id="PlanAddContent" class="content-section" style="display: none; background-color: #0F172A;">
+        <!-- 嵌入 new_plan.html 的 iframe -->
+        <iframe id="PlanAddIframe" src="/new_plan.html" class="content-iframe"></iframe>
+      </div>
+      <div id="taskAddContent" class="content-section" style="display: none; background-color: #0F172A;">
+        <!-- 嵌入 new_task.html 的 iframe -->
+        <iframe id="taskAddIframe" src="/new_task.html" class="content-iframe"></iframe>
+      </div>
+<!--      <div id="reportsContent" class="content-section" style="display: none; background-color: #0F172A;">-->
+<!--        &lt;!&ndash; 嵌入 reports_enhanced.html 的 iframe &ndash;&gt;-->
+<!--        <iframe id="reportsIframe" src="/reports_enhanced.html" class="content-iframe"></iframe>-->
+<!--      </div>-->
+      <div id="taskInProgressContent" class="content-section" style="display: none; background-color: #0F172A;">
+        <!-- 嵌入 task_in_progress.html 的 iframe -->
+        <iframe id="taskInProgressIframe" src="/simple_test.html" class="content-iframe"></iframe>
+      </div>
+      <div id="reportDirectContent" class="content-section" style="display: none; background-color: #0F172A;">
+        <!-- 嵌入 report_direct.html 的 iframe -->
+        <iframe id="reportDirectIframe" src="/test_websocket.html" class="content-iframe"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    // 监听来自iframe的消息
+    window.addEventListener('message', function(event) {
+      // 检查消息类型
+      if (event.data && event.data.type === 'refreshTasks') {
+        // 尝试刷新任务iframe中的任务列表
+        const taskIframe = document.getElementById('taskAddIframe');
+        if (taskIframe && taskIframe.contentWindow) {
+          try {
+            taskIframe.contentWindow.postMessage({type: 'refreshTasks'}, '*');
+          } catch (e) {
+            console.log('无法刷新任务列表:', e);
+          }
+        }
+      }
+    });
+
+    // 区域坐标定义
+    const projectAreas = {
+      'nanqu': {  // 南区坐标
+        longitude: 87.609556,
+        latitude: 44.629005,
+        height: 2000
+      },
+      'beiqu': {  // 北区坐标 (示例坐标，需要根据实际情况调整)
+        longitude: 87.615000,
+        latitude: 44.635000,
+        height: 2000
+      }
+    };
+    let taskMenuVisible = false;
+    
+    // 切换项目区域
+    function switchProjectArea() {
+      const projectSelect = document.getElementById('projectSelect');
+      const selectedArea = projectSelect.value;
+
+      // 获取iframe元素
+      const iframe = document.getElementById('indexIframe');
+      if (iframe && iframe.contentWindow) {
+        try {
+          // 通过postMessage向iframe发送消息
+          const coords = projectAreas[selectedArea];
+          if (coords) {
+            iframe.contentWindow.postMessage({
+              type: 'switchArea',
+              coordinates: coords,
+              areaName: selectedArea === 'nanqu' ? '南区' : '北区'
+            }, '*');
+            console.log(`已发送切换到${selectedArea === 'nanqu' ? '南区' : '北区'}的指令`);
+          }
+        } catch (error) {
+          console.error('切换区域时出错:', error);
+        }
+      }
+    }
+
+    // 切换到移动任务
+    function switchToMobileTasks() {
+      // 显示任务子菜单
+      const taskSubMenu = document.getElementById('taskSubMenu');
+      taskMenuVisible = !taskMenuVisible;
+      taskSubMenu.style.display = taskMenuVisible ? 'block' : 'none';
+
+      // 默认显示添加任务页面
+      if (taskMenuVisible) {
+        showContent('PlanAddContent');
+      } else {
+        hideTaskSubMenu();
+        showContent('indexContent');
+      }
+    }
+
+    // 隐藏任务子菜单
+    function hideTaskSubMenu() {
+      const taskSubMenu = document.getElementById('taskSubMenu');
+      taskSubMenu.style.display = 'none';
+      taskMenuVisible = false;
+    }
+
+    // 切换到添加任务（直接切换，不需要展开子菜单）
+    function switchToTaskAdd() {
+      // 确保任务子菜单可见
+      const taskSubMenu = document.getElementById('taskSubMenu');
+      taskSubMenu.style.display = 'block';
+      taskMenuVisible = true;
+      
+      // 显示添加任务内容
+      showContent('PlanAddContent');
+    }
+    
+    // 直接切换到添加任务（子菜单项点击使用）
+    function switchToTaskAddDirect() {
+      showContent('PlanAddContent');
+    }
+    function switchToReportDirect() {
+      showContent('taskInProgressContent');
+    }
+
+    // 切换到执行中任务
+    function switchToTaskInProgress() {
+      // 确保任务子菜单可见
+      const taskSubMenu = document.getElementById('taskSubMenu');
+      taskSubMenu.style.display = 'block';
+      taskMenuVisible = true;
+
+      showContent('taskAddContent');
+    }
+    function switchToReportProgress() {
+      // 确保任务子菜单可见
+      const taskSubMenu = document.getElementById('reportSubMenu');
+      taskSubMenu.style.display = 'block';
+      taskMenuVisible = true;
+
+      showContent('reportDirectContent');
+    }
+    // 切换到报告查询
+    function switchToReports() {
+      showContent('reportsContent');
+    }
+
+    // 切换到设备管理
+
+    // 显示指定内容部分
+    function showContent(contentId) {
+      const sections = document.querySelectorAll('.content-section');
+      sections.forEach(section => section.style.display = 'none');
+
+      const targetSection = document.getElementById(contentId);
+      if (targetSection) {
+        targetSection.style.display = 'block';
+      }
+    }
+    
+    // 初始化默认显示监控大屏
+    window.onload = function() {
+
+    };
+  </script>
+</body>
+</html>

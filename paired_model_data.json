@@ -1,0 +1,26 @@
+{
+  "timestamp": "2025-11-13T09:57:56.330113",
+  "paired_models": [
+    {
+      "model_2d": "000000-7394632165878095875",
+      "model_3d": "6915a5c484b036153e8c0b52",
+      "drone_status": 1,
+      "drone_id": "1581F6QAD249M00G0NP6",
+      "drone_latitude": "1581F6QAD249M00G0NP6",
+      "drone_longitude": "000000-7394632165878095875-493OM424AB09W6",
+      "drone_height": 0,
+      "timestamp": "2025-11-13T09:57:56.329463"
+    },
+    {
+      "model_2d": "000000-7394632393213566980",
+      "model_3d": "6915a7e35ae3623680248ab1",
+      "drone_status": 1,
+      "drone_id": "1581F6QAD249M00G3GY9",
+      "drone_latitude": "1581F6QAD249M00G3GY9",
+      "drone_longitude": "000000-7394632393213566980-493OM574AB01K9",
+      "drone_height": 0,
+      "timestamp": "2025-11-13T09:57:56.330113"
+    }
+  ],
+  "count": 2
+}

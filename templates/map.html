@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>区域可视化</title>
+  <script src="Cesium/Cesium.js"></script>
+  <link href="Cesium/Widgets/widgets.css" rel="stylesheet">
+  <style>
+    html, body, #cesiumContainer {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #loadingOverlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+      color: white;
+      font-family: Arial, sans-serif;
+      transition: opacity 0.5s ease-out;
+    }
+
+    #loadingOverlay h1 {
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+
+    #loadingInfo {
+      font-size: 16px;
+      text-align: center;
+    }
+
+    #loadingProgress {
+      width: 80%;
+      height: 10px;
+      background: #333;
+      border-radius: 5px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    #progressBar {
+      height: 100%;
+      width: 0%;
+      background: #4CAF50;
+      transition: width 0.3s;
+    }
+
+    #controlPanel {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(42, 42, 42, 0.8);
+      color: white;
+      padding: 15px;
+      border-radius: 5px;
+      z-index: 1001;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      min-width: 250px;
+      backdrop-filter: blur(5px);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .control-group {
+      margin-bottom: 15px;
+    }
+
+    .control-group h3 {
+      margin: 0 0 10px 0;
+      color: #4CAF50;
+      font-size: 16px;
+    }
+
+    .control-button {
+      display: block;
+      width: 100%;
+      margin: 5px 0;
+      padding: 10px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.3s;
+    }
+
+    .control-button:hover {
+      background: #45a049;
+    }
+
+    .control-button:disabled {
+      background: #666;
+      cursor: not-allowed;
+    }
+
+    .control-button.warning {
+      background: #f44336;
+    }
+
+    .control-button.warning:hover {
+      background: #d32f2f;
+    }
+
+    .status-item {
+      margin: 5px 0;
+      font-size: 13px;
+    }
+
+    .status-value {
+      color: #4CAF50;
+      font-weight: bold;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #labelPanel {
+      position: absolute;
+      top: 90px;
+      right: 10px;
+      background: rgba(42, 42, 42, 0.8);
+      color: white;
+      padding: 15px;
+      border-radius: 5px;
+      z-index: 1001;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      width: 280px;
+      backdrop-filter: blur(5px);
+      display: none;
+      transition: transform 0.3s ease-in-out;
+      transform: translateX(0);
+    }
+
+    #labelPanel.collapsed {
+      transform: translateX(calc(100% - 30px));
+      width: 30px;
+      padding: 0;
+      border-radius: 5px 0 0 5px;
+      height: 150px;
+    }
+
+    #labelsList {
+      max-height: 200px;
+      overflow-y: auto;
+      margin: 10px 0;
+      padding: 5px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 4px;
+    }
+
+    #labelsList.collapsed {
+      display: none;
+    }
+
+    .label-item {
+      padding: 5px;
+      border-bottom: 1px solid #555;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .label-item:last-child {
+      border-bottom: none;
+    }
+
+    .label-item button {
+      background: #f44336;
+      color: white;
+      border: none;
+      padding: 2px 5px;
+      border-radius: 3px;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+
+    .toggle-button {
+      background: #2196F3;
+      color: white;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 12px;
+      writing-mode: vertical-lr;
+      text-orientation: mixed;
+      width: 20px;
+      height: 100px;
+      margin: 0;
+      padding: 5px;
+      background: rgba(33, 150, 243, 0.8);
+    }
+
+    #labelPanel:not(.collapsed) .toggle-button {
+      writing-mode: vertical-lr;
+      text-orientation: mixed;
+      width: 20px;
+      height: 100px;
+      margin: 0;
+      padding: 5px;
+      background: rgba(50, 150, 243, 0.8);
+      border-radius: 5px 0 0 5px;
+      position: absolute;
+      left: -20px;
+      top: 0;
+    }
+
+    #labelPanel.collapsed .toggle-button {
+      border-radius: 5px 0 0 5px;
+    }
+
+    #labelPanel.collapsed .control-group,
+    #labelPanel.collapsed h3,
+    #labelPanel.collapsed h4,
+    #labelPanel.collapsed p {
+      display: none;
+    }
+
+    .control-content {
+      flex: 1;
+    }
+
+    #labelPanel.collapsed .control-content {
+      display: none;
+    }
+
+    #viewControlPanel {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(42, 42, 42, 0.8);
+      color: white;
+      padding: 10px 15px;
+      border-radius: 5px;
+      z-index: 1001;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      backdrop-filter: blur(5px);
+      display: flex;
+      gap: 10px;
+    }
+
+    .view-control-button {
+      background: #2196F3;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .view-control-button:hover {
+      background: #1976D2;
+    }
+
+    .view-control-button:disabled {
+      background: #666;
+      cursor: not-allowed;
+    }
+
+    textarea {
+      width: 100%;
+      height: 100px;
+      background: #333;
+      color: white;
+      border: 1px solid #555;
+      border-radius: 4px;
+      padding: 5px;
+      font-family: monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    #savePanel {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(42, 42, 42, 0.95);
+      color: white;
+      padding: 20px;
+      border-radius: 5px;
+      z-index: 2000;
+      font-family: Arial, sans-serif;
+      min-width: 400px;
+      display: none;
+    }
+
+    #savePanel input, #savePanel textarea {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0 15px;
+      border-radius: 4px;
+      border: 1px solid #555;
+      background: #333;
+      color: white;
+      box-sizing: border-box;
+    }
+
+    #savePanel button {
+      margin: 5px;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    #savePanel .save-btn {
+      background: #4CAF50;
+      color: white;
+    }
+
+    #savePanel .cancel-btn {
+      background: #f44336;
+      color: white;
+    }
+
+    #loadPanel {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(42, 42, 42, 0.95);
+      color: white;
+      padding: 20px;
+      border-radius: 5px;
+      z-index: 2000;
+      font-family: Arial, sans-serif;
+      min-width: 400px;
+      display: none;
+    }
+
+    #loadPanel input, #loadPanel textarea {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0 15px;
+      border-radius: 4px;
+      border: 1px solid #555;
+      background: #333;
+      color: white;
+      box-sizing: border-box;
+    }
+
+    #loadPanel button {
+      margin: 5px;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    #loadPanel .load-btn {
+      background: #4CAF50;
+      color: white;
+    }
+
+    #loadPanel .cancel-btn {
+      background: #f44336;
+      color: white;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+      #controlPanel {
+        min-width: 200px;
+        padding: 10px;
+        font-size: 12px;
+      }
+      
+      #labelPanel {
+        width: 220px;
+        right: 5px;
+        top: 80px;
+      }
+      
+      .control-button {
+        padding: 8px;
+        font-size: 12px;
+      }
+      
+      #loadingOverlay h1 {
+        font-size: 20px;
+      }
+      
+      #loadingInfo {
+        font-size: 14px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      #controlPanel {
+        min-width: 150px;
+        padding: 8px;
+        font-size: 11px;
+      }
+      
+      #labelPanel {
+        width: 180px;
+      }
+      
+      .control-button {
+        padding: 6px;
+        font-size: 11px;
+      }
+      
+      #loadingOverlay h1 {
+        font-size: 18px;
+      }
+      
+      #loadingInfo {
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="cesiumContainer"></div>
+
+  <div id="loadingOverlay">
+    <h1>数据加载中...</h1>
+    <div id="loadingInfo">正在初始化Cesium viewer...</div>
+    <div id="loadingProgress">
+      <div id="progressBar"></div>
+    </div>
+  </div>
+
+  <!-- 标签面板 -->
+  <div id="labelPanel">
+    <button id="toggleLabelsList" class="toggle-button">◀</button>
+    <div class="control-content">
+      <div class="control-group">
+        <h3>点列表</h3>
+        <div>
+          <p>双击地图添加标签点，点击点旁的删除按钮可移除点位</p>
+        </div>
+        <div>
+          <h4>点坐标:</h4>
+          <div id="labelsList"></div>
+        </div>
+        <!-- 移除生成多边形和保存多边形按钮，由父页面控制 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 保存面板 -->
+  <!-- 根据要求移除保存面板 -->
+
+  <!-- 加载面板 -->
+  <div id="loadPanel">
+    <h3>加载多边形</h3>
+    <input type="file" id="fileInput" accept=".json">
+    <button id="browseFile" class="load-btn">浏览文件</button>
+    <button id="cancelLoad" class="cancel-btn">取消</button>
+  </div>
+
+  <script>
+    // 全局变量
+    let viewer;
+    let labels = []; // 存储标签实体
+    let areas = []; // 存储区域实体
+    let kmlDataSources = {}; // 存储已加载的KML数据源
+
+    // 标签相关变量
+    let labelingMode = false;
+    let labelPoints = [];
+    let labelingHandler = null;
+    let currentPolygon = null;
+
+    // 监听来自父页面的消息
+    window.addEventListener('message', function(event) {
+      console.log('接收到消息:', event.data);
+      if (event.data.type === 'switchArea' && event.data.coordinates) {
+        const coords = event.data.coordinates;
+        console.log('准备切换到区域:', coords);
+        const result = flyToArea(coords.longitude, coords.latitude, coords.height);
+        console.log('切换结果:', result);
+        console.log(`已切换到${event.data.areaName}`);
+      } else if (event.data.action === 'loadPolygonForView' && event.data.data) {
+        // 加载多边形数据用于查看
+        console.log('接收到加载多边形用于查看请求(loadPolygonForView):', event.data.data);
+        // 添加延迟确保地图完全初始化
+        setTimeout(() => {
+          loadPolygonForView(event.data.data);
+        }, 1000);
+      } else if (event.data.action === 'loadPolygonForEdit' && event.data.data) {
+        // 加载多边形数据用于编辑
+        console.log('接收到加载多边形用于编辑请求(loadPolygonForEdit):', event.data.data);
+        // 设置为标注模式
+        labelingMode = true;
+        // 添加延迟确保地图完全初始化
+        setTimeout(() => {
+          loadPolygonForEdit(event.data.data);
+        }, 1000);
+      } else if (event.data.action === 'loadPolygon' && event.data.data) {
+        // 为向后兼容保留的处理
+        console.log('接收到加载多边形请求(loadPolygon):', event.data.data);
+        // 设置为标注模式
+        labelingMode = true;
+        // 添加延迟确保地图完全初始化
+        setTimeout(() => {
+          loadPolygonForEdit(event.data.data);
+        }, 1000);
+      } else if (event.data.action === 'startLabeling') {
+        // 开始标注模式
+        startLabeling();
+      } else if (event.data.action === 'generatePolygon') {
+        // 生成多边形
+        generatePolygon();
+      } else if (event.data.action === 'savePolygon') {
+        // 保存多边形
+        savePolygon();
+      } else if (event.data.action === 'clearPolygon') {
+        // 清空地图上的所有多边形和标签
+        clearAllLabels();
+      }
+    });
+
+    // 加载多边形用于查看（只读模式）
+    function loadPolygonForView(coordinates) {
+      // 设置为非标注模式
+      labelingMode = false;
+      
+      // 调用编辑模式的函数，但它会在只读模式下工作
+      loadPolygonForEdit(coordinates);
+    }
+
+    // 加载多边形用于编辑
+    function loadPolygonForEdit(coordinates) {
+      // 确保viewer已经初始化
+      if (!viewer) {
+        console.warn('Viewer未初始化，稍后重试加载多边形');
+        setTimeout(() => loadPolygonForEdit(coordinates), 2000);
+        return;
+      }
+      
+      // 清除现有的标签和多边形
+      clearAllLabels();
+      if (currentPolygon) {
+        viewer.entities.remove(currentPolygon);
+        currentPolygon = null;
+      }
+
+      // 检查并处理coordinates数据类型
+      if (!coordinates) {
+        console.log('没有坐标数据需要加载');
+        return;
+      }
+
+      // 确保coordinates是数组类型
+      if (!Array.isArray(coordinates)) {
+        try {
+          // 尝试解析为JSON字符串
+          coordinates = JSON.parse(coordinates);
+        } catch (e) {
+          console.error('无法解析坐标数据:', e);
+          return;
+        }
+      }
+
+      if (coordinates.length === 0) {
+        console.log('没有坐标数据需要加载');
+        return;
+      }
+
+      console.log('开始加载多边形坐标:', coordinates);
+
+      // 为每个坐标点创建标签
+      coordinates.forEach((coord, index) => {
+        // 确保坐标数据格式正确
+        if (!Array.isArray(coord) || coord.length < 2) {
+          console.warn('跳过无效坐标点:', coord);
+          return;
+        }
+        
+        const cartesian = Cesium.Cartesian3.fromDegrees(coord[0], coord[1]);
+        
+        // 添加标签到地图
+        const labelEntity = viewer.entities.add({
+          position: cartesian,
+          point: {
+            pixelSize: 10,
+            color: Cesium.Color.YELLOW,
+            outlineColor: Cesium.Color.BLACK,
+            outlineWidth: 2,
+            disableDepthTestDistance: Number.POSITIVE_INFINITY
+          },
+          label: {
+            text: `标签 ${index + 1}`,
+            font: '14px sans-serif',
+            fillColor: Cesium.Color.WHITE,
+            outlineColor: Cesium.Color.BLACK,
+            outlineWidth: 2,
+            style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+            pixelOffset: new Cesium.Cartesian2(0, -20),
+            heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+            disableDepthTestDistance: Number.POSITIVE_INFINITY
+          },
+          disableDepthTestDistance: Number.POSITIVE_INFINITY
+        });
+
+        // 保存标签信息
+        labelPoints.push({
+          entity: labelEntity,
+          position: cartesian,
+          coordinates: [coord[0], coord[1]]
+        });
+
+        labels.push(labelEntity);
+      });
+
+      // 更新标签列表显示
+      updateLabelsList();
+
+      // 如果有3个或以上点，生成多边形
+      if (labelPoints.length >= 3) {
+        // 生成多边形
+        generatePolygon();
+      }
+
+      // 根据是否处于标注模式来决定是否显示标签面板
+      const labelPanel = document.getElementById('labelPanel');
+      const controlPanel = document.getElementById('controlPanel');
+      if (labelingMode && labelPanel) {
+        // 只有在标注模式下才显示标签面板
+        labelPanel.style.display = 'block';
+      } else if (labelPanel) {
+        // 在只读模式（详情页面）下也显示标签面板，但不启用标注功能
+        labelPanel.style.display = 'block';
+        // 确保标签面板处于展开状态
+        labelPanel.classList.remove('collapsed');
+        const labelsList = document.getElementById('labelsList');
+        if (labelsList) {
+          labelsList.classList.remove('collapsed');
+        }
+        const toggleButton = document.getElementById('toggleLabelsList');
+        if (toggleButton) {
+          toggleButton.textContent = '收起点列表';
+        }
+      }
+      if (controlPanel) {
+        controlPanel.style.display = 'none';
+      }
+
+      // 调整视角以适应多边形
+      if (viewer && coordinates.length > 0) {
+        // 计算所有坐标的边界框
+        let minLon = Infinity, maxLon = -Infinity;
+        let minLat = Infinity, maxLat = -Infinity;
+        
+        coordinates.forEach(coord => {
+          minLon = Math.min(minLon, coord[0]);
+          maxLon = Math.max(maxLon, coord[0]);
+          minLat = Math.min(minLat, coord[1]);
+          maxLat = Math.max(maxLat, coord[1]);
+        });
+        
+        // 计算中心点
+        const centerLon = (minLon + maxLon) / 2;
+        const centerLat = (minLat + maxLat) / 2;
+        
+        // 创建边界球体以便更好地调整视角
+        const positions = coordinates.map(coord => 
+          Cesium.Cartesian3.fromDegrees(coord[0], coord[1])
+        );
+        
+        if (positions.length >= 3) {
+          // 使用多边形的边界球体
+          const boundingSphere = Cesium.BoundingSphere.fromPoints(positions);
+          viewer.camera.flyToBoundingSphere(boundingSphere, {
+            duration: 2,
+            offset: new Cesium.HeadingPitchRange(
+              0, 
+              Cesium.Math.toRadians(-90), // 俯视角度
+              boundingSphere.radius * 3
+            )
+          });
+        } else {
+          // 对于点较少的情况，使用中心点，设置俯视视角
+          const center = Cesium.Cartesian3.fromDegrees(centerLon, centerLat, 15000);
+          viewer.camera.flyTo({
+            destination: center,
+            orientation: {
+              heading: 0,
+              pitch: Cesium.Math.toRadians(-90), // 俯视角度
+              roll: 0
+            },
+            duration: 2
+          });
+        }
+      }
+
+      console.log('多边形加载完成，可用于编辑');
+    }
+
+    // 飞到指定区域
+    function flyToArea(longitude, latitude, height) {
+      console.log('flyToArea函数被调用，参数：', longitude, latitude, height);
+      console.log('viewer对象是否存在：', viewer);
+      if (viewer) {
+        const targetPosition = Cesium.Cartesian3.fromDegrees(longitude, latitude, height || 20000);
+        console.log('目标位置：', targetPosition);
+        viewer.camera.flyTo({
+          destination: targetPosition,
+          duration: 3
+        });
+        console.log('视角切换命令已发送');
+        return true;
+      }
+      console.log('viewer不存在，无法切换视角');
+      return false;
+    }
+
+    // 初始化Cesium
+    // 修改初始化Cesium函数
+    function initializeCesium() {
+      try {
+        document.getElementById('loadingInfo').textContent = '正在初始化Cesium Viewer...';
+
+        viewer = new Cesium.Viewer('cesiumContainer', {
+          infoBox: false,
+          selectionIndicator: false,
+          // 禁用默认的地形服务
+          terrainProvider: new Cesium.EllipsoidTerrainProvider(),
+          // 使用默认影像图层，然后替换为本地影像
+          baseLayerPicker: false,
+          // 关闭需要令牌的Bing Maps等服务
+          geocoder: false,
+          navigationHelpButton: false,
+          // 禁用Cesium Ion相关功能
+          shouldAnimate: false,
+          homeButton: false,
+          sceneModePicker: false,
+          timeline: false,
+          animation: false,
+          fullscreenButton: false,
+          vrButton: false,
+          shadows: false,
+          // 禁用所有需要访问令牌的功能
+          skyAtmosphere: false,
+          fog: false,
+          // 禁用Cesium Ion相关功能，避免401错误
+          imageryProvider: new Cesium.UrlTemplateImageryProvider({
+            url: "http://localhost:8080/data/map/{z}/{x}/{reverseY}.jpg",
+            tilingScheme: new Cesium.GeographicTilingScheme(),
+            fileExtension: 'jpg',
+            maximumLevel: 7, // 设置最大层级为7，与实际瓦片数据匹配
+            requestTimeout: 30000
+          })
+        });
+
+        // 确保没有默认影像图层
+        viewer.imageryLayers.removeAll();
+
+        // 添加本地影像图层
+        const localImageryProvider = new Cesium.UrlTemplateImageryProvider({
+          url: "http://localhost:8080/data/map/{z}/{x}/{reverseY}.jpg",
+          tilingScheme: new Cesium.GeographicTilingScheme(),
+          fileExtension: 'jpg',
+          maximumLevel: 7, // 设置最大层级为7，与实际瓦片数据匹配
+          requestTimeout: 30000
+        });
+
+        imageryLayer = viewer.imageryLayers.addImageryProvider(localImageryProvider);
+        imageryLayer.alpha = 1.0;
+
+        viewer.scene.globe.enableLighting = false;
+        viewer.scene.globe.depthTestAgainstTerrain = false;
+
+        viewer.camera.moveEnd.addEventListener(updateCameraInfo);
+
+        console.log('Cesium初始化完成');
+        document.getElementById('loadingInfo').textContent = 'Cesium初始化完成';
+
+        // 隐藏加载遮罩
+        hideLoadingOverlay();
+
+        // 初始化完成后绑定事件监听器
+        bindEventListeners();
+
+        // 加载所有KML文件
+        loadAllKML();
+
+        } catch (error) {
+            console.error('Cesium初始化失败:', error);
+            document.getElementById('loadingInfo').textContent = 'Cesium初始化失败: ' + error.message;
+        }
+    }
+
+
+    // 更新相机信息
+    function updateCameraInfo() {
+      const height = Math.round(Cesium.Cartographic.fromCartesian(viewer.camera.position).height);
+    }
+
+    // 添加区域
+    function addArea(coordinates, options = {}) {
+      // 解析颜色选项
+      let materialColor = Cesium.Color.RED;
+      let outlineColor = Cesium.Color.RED;
+
+      if (options.material) {
+        // 确保 options.material 是字符串后再调用 toUpperCase
+        const materialStr = typeof options.material === 'string' ? options.material : String(options.material);
+        switch (materialStr.toUpperCase()) {
+          case 'BLUE':
+            materialColor = Cesium.Color.BLUE;
+            break;
+          case 'GREEN':
+            materialColor = Cesium.Color.GREEN;
+            break;
+          case 'YELLOW':
+            materialColor = Cesium.Color.YELLOW;
+            break;
+          case 'RED':
+            materialColor = Cesium.Color.RED;
+            break;
+          default:
+            materialColor = Cesium.Color.fromCssColorString(materialStr) || Cesium.Color.RED;
+        }
+      }
+
+      if (options.outlineColor) {
+        // 确保 options.outlineColor 是字符串后再调用 toUpperCase
+        const outlineColorStr = typeof options.outlineColor === 'string' ? options.outlineColor : String(options.outlineColor);
+        switch (outlineColorStr.toUpperCase()) {
+          case 'BLUE':
+            outlineColor = Cesium.Color.BLUE;
+            break;
+          case 'GREEN':
+            outlineColor = Cesium.Color.GREEN;
+            break;
+          case 'YELLOW':
+            outlineColor = Cesium.Color.YELLOW;
+            break;
+          case 'RED':
+            outlineColor = Cesium.Color.RED;
+            break;
+          default:
+            outlineColor = Cesium.Color.fromCssColorString(outlineColorStr) || Cesium.Color.RED;
+        }
+      }
+
+      const alpha = options.alpha !== undefined ? options.alpha : 0.5;
+
+      const areaEntity = viewer.entities.add({
+        polygon: {
+          hierarchy: new Cesium.PolygonHierarchy(
+            coordinates.map(coord => Cesium.Cartesian3.fromDegrees(coord[0], coord[1]))
+          ),
+          material: materialColor.withAlpha(alpha),
+          outline: options.outline !== undefined ? options.outline : true,
+          outlineColor: outlineColor
+        }
+      });
+
+      areas.push(areaEntity);
+      return areaEntity;
+    }
+
+    // 清除所有区域
+
+
+    // 开始打标签
+    function startLabeling() {
+      if (labelingMode) return;
+
+      labelingMode = true;
+      labelPoints = [];
+      // 检查元素是否存在后再设置样式
+      const labelPanel = document.getElementById('labelPanel');
+      const controlPanel = document.getElementById('controlPanel');
+      if (labelPanel) labelPanel.style.display = 'block';
+      if (controlPanel) controlPanel.style.display = 'none';
+      updateLabelsList();
+
+      // 创建事件处理器
+      labelingHandler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
+
+      // 左键点击添加标签
+      labelingHandler.setInputAction(function(click) {
+        const cartesian = viewer.camera.pickEllipsoid(click.position, viewer.scene.globe.ellipsoid);
+        if (cartesian) {
+          addPointToPolygon(cartesian);
+        }
+      }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+
+      // 通知父页面标注已开始
+      if (window.parent) {
+        window.parent.postMessage({
+          type: 'labelingStarted'
+        }, '*');
+      }
+
+      console.log('开始打标签模式');
+    }
+
+    // 更新标签列表显示
+    function updateLabelsList() {
+      const labelsList = document.getElementById('labelsList');
+      // 检查元素是否存在
+      if (!labelsList) {
+        console.warn('找不到 labelsList 元素');
+        return;
+      }
+      
+      labelsList.innerHTML = '';
+
+      const coordinatesArray = [];
+
+      labelPoints.forEach((labelPoint, index) => {
+        const labelItem = document.createElement('div');
+        labelItem.className = 'label-item';
+
+        const coordText = document.createElement('span');
+        coordText.textContent = `标签 ${index + 1}: [${labelPoint.coordinates[0].toFixed(6)}, ${labelPoint.coordinates[1].toFixed(6)}]`;
+
+        // 只有在标注模式下才显示删除按钮
+        if (labelingMode) {
+          const removeButton = document.createElement('button');
+          removeButton.textContent = '删除';
+          removeButton.onclick = function() {
+            removeLabel(index);
+          };
+          labelItem.appendChild(coordText);
+          labelItem.appendChild(removeButton);
+        } else {
+          // 在只读模式（详情页面）下不显示删除按钮
+          labelItem.appendChild(coordText);
+        }
+        
+        labelsList.appendChild(labelItem);
+
+        coordinatesArray.push([labelPoint.coordinates[0], labelPoint.coordinates[1]]);
+      });
+    }
+
+    // 删除标签
+    function removeLabel(index) {
+      if (index >= 0 && index < labelPoints.length) {
+        // 从地图中移除标签实体
+        viewer.entities.remove(labelPoints[index].entity);
+
+        // 从数组中移除标签
+        labelPoints.splice(index, 1);
+
+        // 更新标签列表显示
+        updateLabelsList();
+
+        // 如果有多边形，需要重新生成
+        if (currentPolygon && labelPoints.length >= 3) {
+          // 移除旧的多边形
+          viewer.entities.remove(currentPolygon);
+          
+          // 重新生成多边形
+          const coordinatesArray = labelPoints.map(labelPoint => [
+            labelPoint.coordinates[0],
+            labelPoint.coordinates[1]
+          ]);
+          
+          currentPolygon = addArea(coordinatesArray, {
+            material: 'BLUE',
+            alpha: 0.5,
+            outline: true,
+            outlineColor: 'BLUE'
+          });
+          
+          // 发送更新后的多边形数据到父窗口
+          sendPolygonUpdateToParent(coordinatesArray);
+        } else if (currentPolygon && labelPoints.length < 3) {
+          // 如果点数少于3个，移除多边形
+          viewer.entities.remove(currentPolygon);
+          currentPolygon = null;
+          
+          // 发送空的多边形数据到父窗口
+          sendPolygonUpdateToParent([]);
+        }
+
+        console.log(`标签 ${index + 1} 已删除`);
+      }
+    }
+
+    // 发送多边形更新数据到父窗口
+    function sendPolygonUpdateToParent(coordinates) {
+      if (window.parent) {
+        window.parent.postMessage({
+          type: 'polygonUpdated',
+          coordinates: coordinates
+        }, '*');
+      }
+    }
+
+    // 检查多边形是否为简单多边形（无自交叉）
+    function isSimplePolygon(coordinates) {
+      if (coordinates.length < 3) {
+        return false;
+      }
+
+      // 检查线段是否相交
+      for (let i = 0; i < coordinates.length; i++) {
+        const p1 = coordinates[i];
+        const p2 = coordinates[(i + 1) % coordinates.length];
+        
+        for (let j = i + 2; j < coordinates.length; j++) {
+          const p3 = coordinates[j];
+          const p4 = coordinates[(j + 1) % coordinates.length];
+          
+          // 不检查相邻边和连续边
+          if ((i === j) || (i === (j + 1) % coordinates.length) || ((i + 1) % coordinates.length === j)) {
+            continue;
+          }
+          
+          // 检查线段p1-p2和p3-p4是否相交
+          if (segmentsIntersect(p1, p2, p3, p4)) {
+            return false;
+          }
+        }
+      }
+      
+      return true;
+    }
+
+    // 检查两条线段是否相交
+    function segmentsIntersect(p1, p2, p3, p4) {
+      // 快速排斥试验
+      if (Math.max(p1[0], p2[0]) < Math.min(p3[0], p4[0]) || 
+          Math.max(p3[0], p4[0]) < Math.min(p1[0], p2[0]) || 
+          Math.max(p1[1], p2[1]) < Math.min(p3[1], p4[1]) || 
+          Math.max(p3[1], p4[1]) < Math.min(p1[1], p2[1])) {
+        return false;
+      }
+
+      // 跨立试验
+      const crossProduct1 = crossProduct(p1, p2, p3);
+      const crossProduct2 = crossProduct(p1, p2, p4);
+      const crossProduct3 = crossProduct(p3, p4, p1);
+      const crossProduct4 = crossProduct(p3, p4, p2);
+
+      return (crossProduct1 * crossProduct2 < 0) && (crossProduct3 * crossProduct4 < 0);
+    }
+
+    // 计算向量叉积
+    function crossProduct(p1, p2, p3) {
+      return (p2[0] - p1[0]) * (p3[1] - p1[1]) - (p2[1] - p1[1]) * (p3[0] - p1[0]);
+    }
+
+    // 添加新点到多边形
+    function addPointToPolygon(cartesian) {
+      if (!labelingMode) return;
+
+      const cartographic = Cesium.Cartographic.fromCartesian(cartesian);
+      const lon = Cesium.Math.toDegrees(cartographic.longitude);
+      const lat = Cesium.Math.toDegrees(cartographic.latitude);
+
+      // 添加标签到地图
+      const labelEntity = viewer.entities.add({
+        position: cartesian,
+        point: {
+          pixelSize: 10,
+          color: Cesium.Color.YELLOW,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 2,
+          disableDepthTestDistance: Number.POSITIVE_INFINITY
+        },
+        label: {
+          text: `标签 ${labelPoints.length + 1}`,
+          font: '14px sans-serif',
+          fillColor: Cesium.Color.WHITE,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 2,
+          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          pixelOffset: new Cesium.Cartesian2(0, -20),
+          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+          disableDepthTestDistance: Number.POSITIVE_INFINITY
+        },
+        disableDepthTestDistance: Number.POSITIVE_INFINITY
+      });
+
+      // 保存标签信息
+      labelPoints.push({
+        entity: labelEntity,
+        position: cartesian,
+        coordinates: [lon, lat]
+      });
+
+      labels.push(labelEntity);
+      updateLabelsList();
+
+      // 如果有3个或以上点，自动生成多边形
+      if (labelPoints.length >= 3) {
+        // 获取标签坐标
+        const coordinatesArray = labelPoints.map(labelPoint => [
+          labelPoint.coordinates[0],
+          labelPoint.coordinates[1]
+        ]);
+
+        // 检查多边形是否为简单多边形
+        if (!isSimplePolygon(coordinatesArray)) {
+          // 如果多边形自交叉，显示警告并不创建多边形
+          alert('多边形存在自交叉，请调整点位以形成有效的多边形');
+          
+          // 移除刚刚添加的点
+          labelPoints.pop();
+          labels.pop();
+          viewer.entities.remove(labelEntity);
+          updateLabelsList();
+          
+          return;
+        }
+
+        // 如果已存在多边形，先移除
+        if (currentPolygon) {
+          viewer.entities.remove(currentPolygon);
+        }
+
+        // 创建多边形
+        currentPolygon = addArea(coordinatesArray, {
+          material: 'BLUE',
+          alpha: 0.5,
+          outline: true,
+          outlineColor: 'BLUE'
+        });
+        
+        // 发送更新后的多边形数据到父窗口
+        sendPolygonUpdateToParent(coordinatesArray);
+      }
+    }
+
+    // 完成打标签
+    function finishLabeling() {
+      // 移除事件处理器
+      if (labelingHandler) {
+        labelingHandler.destroy();
+        labelingHandler = null;
+      }
+
+      labelingMode = false;
+      document.getElementById('labelPanel').style.display = 'none';
+      document.getElementById('controlPanel').style.display = 'block';
+      console.log('完成打标签');
+    }
+
+    // 取消打标签
+    function cancelLabeling() {
+      // 移除事件处理器
+      if (labelingHandler) {
+        labelingHandler.destroy();
+        labelingHandler = null;
+      }
+
+      // 清除所有标签
+      clearAllLabels();
+
+      labelingMode = false;
+      document.getElementById('labelPanel').style.display = 'none';
+      document.getElementById('controlPanel').style.display = 'block';
+      console.log('取消打标签');
+    }
+
+    // 清除所有标签
+    function clearAllLabels() {
+      labels.forEach(label => {
+        viewer.entities.remove(label);
+      });
+      labels = [];
+      labelPoints = [];
+      updateLabelsList();
+      
+      // 清除多边形
+      if (currentPolygon) {
+        viewer.entities.remove(currentPolygon);
+        currentPolygon = null;
+      }
+
+      console.log('已清除所有标签和多边形');
+    }
+
+    // 生成多边形
+    function generatePolygon() {
+      if (labelPoints.length < 3) {
+        alert('至少需要3个标签点才能形成多边形');
+        return;
+      }
+
+      // 获取标签坐标
+      const coordinatesArray = labelPoints.map(labelPoint => [
+        labelPoint.coordinates[0],
+        labelPoint.coordinates[1]
+      ]);
+
+      // 检查多边形是否为简单多边形
+      if (!isSimplePolygon(coordinatesArray)) {
+        alert('多边形存在自交叉，请调整点位以形成有效的多边形');
+        return;
+      }
+
+      // 如果已存在多边形，先移除
+      if (currentPolygon) {
+        viewer.entities.remove(currentPolygon);
+      }
+
+      // 创建多边形
+      currentPolygon = addArea(coordinatesArray, {
+        material: 'BLUE',
+        alpha: 0.5,
+        outline: true,
+        outlineColor: 'BLUE'
+      });
+
+      console.log('多边形已生成');
+    }
+
+    // 保存多边形
+    function savePolygon() {
+      if (!currentPolygon || labelPoints.length < 3) {
+        alert('没有可保存的多边形');
+        return;
+      }
+
+      // 直接创建默认的多边形数据并发送到父窗口
+      const polygonData = {
+        description: '',
+        coordinates: labelPoints.map(labelPoint => [
+          labelPoint.coordinates[0],
+          labelPoint.coordinates[1]
+        ]),
+        createdAt: new Date().toISOString()
+      };
+
+      // 发送多边形数据到父窗口
+      if (window.parent) {
+        window.parent.postMessage({
+          type: 'polygonCreated',
+          data: polygonData
+        }, '*');
+      }
+
+      // 不再显示保存成功提示，由父页面处理
+    }
+
+    // 退出打标签模式
+    function exitLabelingMode() {
+      // 移除事件处理器
+      if (labelingHandler) {
+        labelingHandler.destroy();
+        labelingHandler = null;
+      }
+
+      // 清除所有标签
+      clearAllLabels();
+
+      labelingMode = false;
+      document.getElementById('labelPanel').style.display = 'none';
+      document.getElementById('controlPanel').style.display = 'block';
+
+      console.log('保存后退出打标签模式');
+    }
+
+    // 确认保存（保留函数但不再使用）
+    function confirmSave() {
+      // 此函数已不再使用，因为保存面板已被移除
+    }
+
+    // 通过后端API保存多边形文件
+    function savePolygonToServer(polygonData, fileName) {
+      return fetch('/save-polygon', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          fileName: fileName,
+          data: polygonData
+        })
+      })
+      .then(response => {
+        if (response.ok) {
+          return true;
+        } else {
+          throw new Error('保存失败');
+        }
+      });
+    }
+
+    // 浏览器默认下载文件
+    function downloadPolygonFile(polygonData, fileName) {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(polygonData, null, 2));
+      const downloadAnchorNode = document.createElement('a');
+      downloadAnchorNode.setAttribute("href", dataStr);
+      downloadAnchorNode.setAttribute("download", `${fileName}.json`);
+      document.body.appendChild(downloadAnchorNode);
+      downloadAnchorNode.click();
+      downloadAnchorNode.remove();
+    }
+
+    // 取消保存
+    function cancelSave() {
+      // 此函数已不再使用，因为保存面板已被移除
+    }
+
+    // 加载多边形
+
+    // 浏览文件
+    function browseFile() {
+      document.getElementById('fileInput').click();
+    }
+
+    // 处理文件选择
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const polygonData = JSON.parse(e.target.result);
+
+          if (polygonData.coordinates && Array.isArray(polygonData.coordinates)) {
+            // 创建单个多边形
+            addArea(polygonData.coordinates, {
+              material: 'GREEN',
+              alpha: 0.5,
+              outline: true,
+              outlineColor: 'GREEN'
+            });
+
+            console.log('多边形加载成功:');
+            alert(`多边形加载成功`);
+          } else if (polygonData.areas && Array.isArray(polygonData.areas)) {
+            // 处理多个区域的JSON文件 (multiple_areas.json格式)
+            let loadedCount = 0;
+            polygonData.areas.forEach(area => {
+              if (area.coordinates && Array.isArray(area.coordinates)) {
+                addArea(area.coordinates, area.options || {
+                  material: 'BLUE',
+                  alpha: 0.3,
+                  outline: true,
+                  outlineColor: 'BLUE'
+                });
+                loadedCount++;
+              }
+            });
+
+            console.log(`已加载 ${loadedCount} 个区域`);
+            alert(`成功加载 ${loadedCount} 个区域`);
+          } else {
+            alert('无效的多边形文件格式');
+          }
+        } catch (error) {
+          console.error('加载多边形失败:', error);
+          alert('加载多边形失败: ' + error.message);
+        }
+      };
+      reader.readAsText(file);
+
+      // 关闭加载面板
+      document.getElementById('loadPanel').style.display = 'none';
+
+      // 重置文件输入
+      document.getElementById('fileInput').value = '';
+    }
+
+    // 取消加载
+    function cancelLoad() {
+      document.getElementById('loadPanel').style.display = 'none';
+      document.getElementById('fileInput').value = '';
+    }
+
+    // 加载多个区域
+
+    // 计算区域中心点
+    function calculateAreaCenter(coordinates) {
+      if (!coordinates || coordinates.length === 0) {
+        return { lon: 0, lat: 0 };
+      }
+
+      let lonSum = 0;
+      let latSum = 0;
+
+      coordinates.forEach(coord => {
+        lonSum += coord[0];
+        latSum += coord[1];
+      });
+
+      return {
+        lon: lonSum / coordinates.length,
+        lat: latSum / coordinates.length
+      };
+    }
+
+    // 隐藏加载遮罩
+    function hideLoadingOverlay() {
+      const overlay = document.getElementById('loadingOverlay');
+      overlay.style.opacity = '0';
+      setTimeout(() => {
+        overlay.style.display = 'none';
+      }, 500);
+    }
+
+    // 添加事件监听器，支持在标注模式下通过点击地图添加新点
+    function bindEventListeners() {
+      // 多边形控制
+      // document.getElementById('startLabeling').addEventListener('click', startLabeling);
+
+      // 标签控制
+      // document.getElementById('generatePolygon').addEventListener('click', generatePolygon);
+      // document.getElementById('savePolygon').addEventListener('click', savePolygon);
+
+      // 保存面板（已移除）
+      // document.getElementById('confirmSave').addEventListener('click', confirmSave);
+      // document.getElementById('cancelSave').addEventListener('click', cancelSave);
+
+      // 加载面板
+      document.getElementById('browseFile').addEventListener('click', browseFile);
+      document.getElementById('cancelLoad').addEventListener('click', cancelLoad);
+      document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+      
+      // 视角控制
+      
+      
+      // 添加点列表折叠功能
+      document.getElementById('toggleLabelsList').addEventListener('click', toggleLabelsList);
+      
+      // 添加双击事件用于在现有标签间添加新点
+      if (viewer) {
+        const scene = viewer.scene;
+        scene.canvas.addEventListener('dblclick', function(e) {
+          if (!labelingMode) return;
+          
+          const pickedPosition = scene.pickPosition({
+            x: e.clientX,
+            y: e.clientY
+          });
+          
+          if (pickedPosition) {
+            addPointToPolygon(pickedPosition);
+          }
+        });
+      }
+    }
+
+    // 飞到KML区域
+    
+
+    // 切换点列表显示/隐藏
+    function toggleLabelsList() {
+      const labelPanel = document.getElementById('labelPanel');
+      const labelsList = document.getElementById('labelsList');
+      const toggleButton = document.getElementById('toggleLabelsList');
+
+      if (labelPanel.classList.contains('collapsed')) {
+        // 展开面板
+        labelPanel.classList.remove('collapsed');
+        labelsList.classList.remove('collapsed');
+        toggleButton.textContent = '收起点列表';
+      } else {
+        // 收起面板
+        labelPanel.classList.add('collapsed');
+        labelsList.classList.add('collapsed');
+        toggleButton.textContent = '展开点列表';
+      }
+    }
+
+    // 加载KML的通用函数
+    function loadKML(kmlUrl, kmlName) {
+      console.log(`开始加载 ${kmlName} KML...`);
+      console.log(`KML文件完整URL: ${window.location.origin}${kmlUrl}`);
+
+      // 检查KML数据源是否已存在
+      if (kmlDataSources[kmlName]) {
+        console.log(`${kmlName} KML已加载，跳过加载`);
+        return Promise.resolve(kmlDataSources[kmlName]);
+      }
+
+      // 配置KML加载选项以减少警告
+      const kmlOptions = {
+        clampToGround: true,
+        fill: Cesium.Color.WHITE.withAlpha(0.5),
+        stroke: Cesium.Color.BLACK,
+        strokeWidth: 1,
+        markerColor: Cesium.Color.RED,
+        tessellate: true,
+        // 处理不支持的元素
+        processPoints: false, // 不处理点元素以避免某些错误
+        processPolygons: true,
+        processPolylines: true
+      };
+
+      return Cesium.KmlDataSource.load(kmlUrl, {
+        camera: viewer.scene.camera,
+        canvas: viewer.scene.canvas,
+        clampToGround: kmlOptions.clampToGround,
+        fill: kmlOptions.fill,
+        stroke: kmlOptions.stroke,
+        strokeWidth: kmlOptions.strokeWidth,
+        markerColor: kmlOptions.markerColor,
+        tessellate: kmlOptions.tessellate
+      })
+        .then(dataSource => {
+          viewer.dataSources.add(dataSource);
+          kmlDataSources[kmlName] = dataSource;
+          dataSource.show = true; // 确保KML数据显示
+          console.log(`${kmlName} KML文件加载成功，包含 ${dataSource.entities.values.length} 个实体`);
+
+          // 添加实体变化监听器
+          dataSource.entities.collectionChanged.addEventListener(function(collection, added, removed, changed) {
+            console.log(`${kmlName} 实体变化 - 添加: ${added.length}, 删除: ${removed.length}, 改变: ${changed.length}`);
+          });
+
+          return dataSource;
+        })
+        .catch(error => {
+          console.error(`${kmlName}文件加载失败:`, error);
+          let errorMsg = error.message || '未知错误';
+          if (errorMsg && typeof errorMsg === 'string') {
+            if (errorMsg.includes('404')) {
+              errorMsg = 'KML文件未找到，请检查文件路径';
+            } else if (errorMsg.includes('rte')) {
+              errorMsg = 'KML包含不支持的路线(Route)元素，已跳过加载';
+              // 返回一个空的数据源而不是抛出错误
+              const emptyDataSource = new Cesium.KmlDataSource();
+              return emptyDataSource;
+            } else if (errorMsg.includes('Unsupported MIME type')) {
+              errorMsg = 'KML文件格式不支持';
+              const emptyDataSource = new Cesium.KmlDataSource();
+              return emptyDataSource;
+            }
+          }
+          // 即使出错也继续执行，不中断程序
+          const emptyDataSource = new Cesium.KmlDataSource();
+          return emptyDataSource;
+        });
+    }
+
+    // 加载所有KML文件
+    function loadAllKML() {
+      console.log('开始加载所有KML文件...');
+      const loadingInfo = document.getElementById('loadingInfo');
+      if (loadingInfo) {
+        loadingInfo.textContent = '正在加载所有KML文件...';
+      }
+
+      const kmlFiles = [
+        { url: '/data/kml_file/dasviewer_roadmap_south_20240424.kml', name: 'dasviewer_roadmap_south_20240424 KML' }
+      ];
+
+      let loadedCount = 0;
+      let failedCount = 0;
+      const totalFiles = kmlFiles.length;
+
+      kmlFiles.forEach(kmlFile => {
+        loadKML(kmlFile.url, kmlFile.name)
+          .then(dataSource => {
+            loadedCount++;
+            console.log(`KML文件加载成功: ${kmlFile.name}`, dataSource.entities.values.length, '个实体');
+            
+            if (loadingInfo) {
+              loadingInfo.textContent = `已加载 ${loadedCount}/${totalFiles} 个KML文件`;
+            }
+
+            // 当所有文件都加载完成时
+            if (loadedCount + failedCount === totalFiles) {
+              if (loadedCount > 0) {
+                // 飞行到所有加载的数据范围
+                const allDataSources = Object.values(kmlDataSources);
+                if (allDataSources.length > 0) {
+                  // 延迟一点时间确保数据完全加载
+                  setTimeout(() => {
+                    viewer.flyTo(allDataSources, {
+                      duration: 3,
+                      offset: new Cesium.HeadingPitchRange(
+                        0, 
+                        Cesium.Math.toRadians(-30),
+                        10000
+                      )
+                    }).then(() => {
+                      console.log('已飞到KML区域');
+                    }).catch(error => {
+                      console.error('自动飞到KML区域失败:', error);
+                    });
+                  }, 1000);
+                }
+              }
+              if (loadingInfo) {
+                loadingInfo.textContent = `KML文件加载完成: 成功${loadedCount}个，失败${failedCount}个`;
+              }
+            }
+          })
+          .catch(error => {
+            failedCount++;
+            console.error(`${kmlFile.name}加载失败:`, error.message);
+
+            // 当所有文件都处理完成时
+            if (loadedCount + failedCount === totalFiles) {
+              const message = `KML文件加载完成: 成功${loadedCount}个，失败${failedCount}个`;
+              if (loadingInfo) {
+                loadingInfo.textContent = message;
+              }
+
+              if (failedCount > 0) {
+                alert(`部分KML文件加载失败: ${failedCount}个文件加载失败\n请确保kml_file目录下存在dasviewer_roadmap_south_20240424.kml文件`);
+              }
+            }
+          });
+      });
+    }
+
+    // 初始化应用
+    window.onload = function() {
+      // 禁用Cesium Ion相关功能，避免401错误
+      Cesium.Ion.defaultAccessToken = '';
+
+      initializeCesium();
+    };
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+

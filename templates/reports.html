@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>报告管理系统</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Microsoft YaHei', sans-serif;
+      background-color: white;
+      color: #000000;
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow: hidden; /* 隐藏body的滚动条 */
+    }
+
+    .main-container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 20px;
+      height: 100vh; /* 设置容器高度为视窗高度 */
+      overflow-y: auto; /* 允许内容在需要时垂直滚动 */
+    }
+    
+    /* 确保内容足够时可以滚动 */
+    .table-container {
+      min-height: calc(100vh - 200px);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #334155;
+      margin-bottom: 20px;
+    }
+
+    .system-name {
+      font-size: 24px;
+      font-weight: bold;
+      color: #165DFF;
+    }
+
+    .btn-primary {
+      background-color: #165DFF;
+      border-color: #165DFF;
+      font-size: 14px;
+      padding: 8px 16px;
+    }
+
+    .btn-primary:hover {
+      background-color: #0d4de0;
+      border-color: #0d4de0;
+    }
+
+    .btn-secondary {
+      background-color: #334155;
+      border-color: #334155;
+      font-size: 14px;
+      padding: 8px 16px;
+    }
+
+    .btn-secondary:hover {
+      background-color: #2c374d;
+      border-color: #2c374d;
+    }
+
+    .btn-info {
+      background-color: #17a2b8;
+      border-color: #17a2b8;
+      font-size: 14px;
+      padding: 8px 16px;
+    }
+
+    .btn-info:hover {
+      background-color: #138496;
+      border-color: #117a8b;
+    }
+
+    .btn-danger {
+      background-color: #dc3545;
+      border-color: #dc3545;
+      font-size: 14px;
+      padding: 8px 16px;
+    }
+
+    .btn-danger:hover {
+      background-color: #bd2130;
+      border-color: #bd2130;
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 4px 8px;
+    }
+
+    .table-container {
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    .table {
+      margin: 0;
+      border-collapse: collapse;
+    }
+
+    .table th {
+      background-color: #f8f9fa;
+      color: #94A3B8;
+      padding: 12px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .table td {
+      padding: 12px;
+      border-bottom: 1px solid #334155;
+      color: #000000;
+      font-size: 14px;
+    }
+
+    .table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .table tr:hover {
+      background-color: #334155;
+    }
+
+    #reportDetailModal .table {
+      color: #000000;
+    }
+
+    #reportDetailModal .table td:first-child {
+      font-weight: bold;
+      width: 30%;
+      background-color: #f8f9fa;
+    }
+
+    .status-badge {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    .status-success {
+      background-color: rgba(34, 197, 94, 0.2);
+      color: #22C55E;
+    }
+
+    .status-pending {
+      background-color: rgba(251, 191, 36, 0.2);
+      color: #FBBF24;
+    }
+
+    .status-finished {
+      background-color: rgba(59, 130, 246, 0.2);
+      color: #3B82F6;
+    }
+
+    .status-failed {
+      background-color: rgba(239, 68, 68, 0.2);
+      color: #EF4444;
+    }
+
+    .status-processing {
+      background-color: rgba(59, 130, 246, 0.2);
+      color: #3B82F6;
+    }
+
+    .modal-content {
+      background-color: white;
+      color: #000000;
+      font-size: 14px;
+    }
+
+    .modal-header,
+    .modal-footer {
+      border-color: #334155;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 4px 8px;
+    }
+
+    .form-label {
+      color: #94A3B8;
+      font-size: 14px;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .form-control,
+    .form-select {
+      background-color: white;
+      border: 1px solid #475569;
+      color: #000000;
+      font-size: 14px;
+      padding: 8px 12px;
+      border-radius: 4px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      background-color: white;
+      border-color: #165DFF;
+      color: #000000;
+      box-shadow: 0 0 0 0.25rem rgba(22, 93, 255, 0.25);
+    }
+
+    .btn-group .btn:first-child {
+      border-radius: 4px 0 0 4px;
+    }
+
+    .btn-group .btn:last-child {
+      border-radius: 0 4px 4px 0;
+    }
+    
+    .sort-icons {
+      display: inline-block;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+    
+    .sort-icons .fa-sort-up,
+    .sort-icons .fa-sort-down {
+      display: block;
+      line-height: 0.7;
+      color: #94A3B8;
+    }
+    
+    .sort-icons .fa-sort-up:hover,
+    .sort-icons .fa-sort-down:hover {
+      color: #165DFF;
+    }
+    
+    .navbar-project {
+      font-family: 'Microsoft YaHei', Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: #000000;
+      text-decoration: none;
+      padding-right: 8px;
+      transition: color 0.3s ease;
+    }
+    
+    .navbar-project:hover {
+      color: #ff6600;
+    }
+    
+    #projectSelect {
+      background-color: #343a40;
+      color: #ffffff;
+      border: 1px solid #6c757d;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-family: 'Microsoft YaHei', Arial, sans-serif;
+      font-size: 14px;
+    }
+
+    .form-control::placeholder {
+      color: #94A3B8;
+    }
+
+    .form-check-input {
+      background-color: white;
+      border: 1px solid #475569;
+    }
+
+    .form-check-input:checked {
+      background-color: #165DFF;
+      border-color: #165DFF;
+    }
+
+    .form-check-label {
+      font-size: 14px;
+      color: #000000;
+    }
+
+    h6 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #000000;
+      margin-bottom: 10px;
+      background-color: #f8f9fa;
+      padding: 5px;
+      border-radius: 4px;
+    }
+
+    .text-danger {
+      color: #EF4444;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+
+    /* 搜索区域美化 */
+    .search-section {
+      background-color: white;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    /* 按钮组样式优化 */
+    .btn-group .btn {
+      border-radius: 0;
+    }
+
+    .btn-group .btn:first-child {
+      border-radius: 4px 0 0 4px;
+    }
+
+    .btn-group .btn:last-child {
+      border-radius: 0 4px 4px 0;
+    }
+
+    .btn-action {
+      background-color: transparent;
+      border: none;
+      color: #165DFF;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    
+    .btn-action:hover {
+      background-color: #f0f0f0;
+    }
+    
+    .action-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    
+    .action-dropdown-content {
+      display: none;
+      position: absolute;
+      background-color: #f9f9f9;
+      min-width: 120px;
+      box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+      z-index: 1;
+      right: 0;
+      border-radius: 4px;
+    }
+    
+    .action-dropdown-content a {
+      color: black;
+      padding: 8px 12px;
+      text-decoration: none;
+      display: block;
+      font-size: 14px;
+    }
+    
+    .action-dropdown-content a:hover {
+      background-color: #f1f1f1;
+    }
+    
+    .action-dropdown:hover .action-dropdown-content {
+      display: block;
+    }
+    
+    /* 修复表格首行和末行操作按钮显示不全的问题 */
+    .table-container {
+      padding-top: 30px;
+      padding-bottom: 100px;
+      overflow: visible;
+    }
+    
+    /* 确保操作下拉菜单不会被截断 */
+    .action-dropdown-content {
+      bottom: 100%;
+      top: auto;
+    }
+    
+    /* 首行特殊处理，使用 JavaScript 动态调整 */
+    .action-dropdown.first-row .action-dropdown-content {
+      bottom: auto;
+      top: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="main-container">
+    <!-- 搜索区域 -->
+    <div class="search-section">
+      <div class="row">
+        <div class="col-md-2">
+          <input type="text" class="form-control" id="searchTaskName" placeholder="按任务名称搜索">
+        </div>
+        <div class="col-md-2">
+          <select class="form-select" id="searchReportType">
+            <option value="">所有报告类型</option>
+            <option value="task">任务报告</option>
+            <option value="daily">日报</option>
+            <option value="weekly">周报</option>
+            <option value="monthly">月报</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <input type="date" class="form-control" id="searchStartDate">
+        </div>
+        <div class="col-md-2">
+          <input type="date" class="form-control" id="searchEndDate">
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-primary me-1" onclick="searchReports()">搜索</button>
+          <button class="btn btn-secondary" onclick="clearSearch()">清空</button>
+        </div>
+      </div>
+    </div>
+    <div class="loading" id="loadingIndicator">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">加载中...</span>
+      </div>
+      <p class="mt-2">正在加载任务列表...</p>
+    </div>
+    <div class="table-container">
+      <!-- 报告类型标签页 -->
+      <div class="mb-3">
+        <ul class="nav nav-tabs" id="reportTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="all-tab" type="button" role="tab" onclick="filterReports('all')">全部报告</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="task-tab" type="button" role="tab" onclick="filterReports('task')">任务报告</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="daily-tab" type="button" role="tab" onclick="filterReports('daily')">日报</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="weekly-tab" type="button" role="tab" onclick="filterReports('weekly')">周报</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="monthly-tab" type="button" role="tab" onclick="filterReports('monthly')">月报</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="refreshReportsBtn" onclick="loadReports()">
+              <i class="fas fa-sync-alt"></i> 刷新
+            </button>
+          </li>
+        </ul>
+      </div>
+      
+      <table class="table" id="reportTable">
+        <thead>
+          <tr>
+            <th>报告名称</th>
+            <th>任务ID</th>
+            <th>任务类型</th>
+            <th>
+              创建时间
+              <span class="sort-icons">
+                <i class="fas fa-sort-up" style="cursor: pointer;" onclick="sortReports('create_time', 'asc')"></i>
+                <i class="fas fa-sort-down" style="cursor: pointer;" onclick="sortReports('create_time', 'desc')"></i>
+              </span>
+            </th>
+            <th>状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="reportTableBody">
+        </tbody>
+      </table>
+      
+      <!-- 分页控件 -->
+      <div id="paginationContainer" class="mt-3"></div>
+    </div>
+  </div>
+
+  <!-- 报告详情弹窗 -->
+  <div class="modal fade" id="reportDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="reportDetailTitle">报告详情</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="reportDetailBody">
+          <!-- 报告详情内容 -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  // 处理模态框显示/隐藏事件，解决 aria-hidden 问题
+  document.getElementById('reportDetailModal').addEventListener('hidden.bs.modal', function () {
+    // 当模态框完全隐藏后，移除焦点
+    const activeElement = document.activeElement;
+    if (activeElement && this.contains(activeElement)) {
+      activeElement.blur();
+    }
+    
+    // 清理可能正在加载的资源
+    const iframe = document.getElementById('reportPdfViewer');
+    if (iframe) {
+      // 清除iframe的src以中断可能正在进行的请求
+      iframe.src = '';
+    }
+    
+    // 注意：取消请求的发送已经移到showReportDetail函数中动态绑定的处理器中
+    // 这里只需要清除当前请求ID
+    window.currentReportViewRequest = null;
+  });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // 当前过滤状态
+    let currentFilter = 'all';
+    // 所有报告数据
+    let allReports = [];
+    // 当前排序字段和顺序
+    let currentSort = { field: 'create_time', order: 'desc' };
+    // 任务类型英文到中文的映射
+    const taskTypeMapping = {
+      'pile': '打桩',
+      'carrier': '支架',
+      'module': '光伏',
+      'road': '道路统计',
+      'boundary': '边界',
+      'groove': '沟槽',
+      'model2D': '二维模型'
+    };
+    
+    // 状态映射（下载状态）
+    const statusMapping = {
+      'pending': { text: '待下载', class: 'status-pending' },
+      'processing': { text: '下载中', class: 'status-processing' },
+      'success': { text: '下载完成', class: 'status-success' },
+      'download_failed': { text: '下载失败', class: 'status-failed' }
+    };
+    
+    // 添加CSS样式用于处理状态显示
+    const style = document.createElement('style');
+    style.innerHTML = `
+      .status-processing {
+        background-color: rgba(59, 130, 246, 0.2);
+        color: #3B82F6;
+      }
+    `;
+    document.head.appendChild(style);
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('报告页面加载完成');
+      loadReports();
+      
+      // 绑定刷新按钮事件（作为额外保障）
+      const refreshBtn = document.getElementById('refreshReportsBtn');
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', function() {
+          loadReports();
+        });
+      }
+    });
+
+    // 渲染带分页的报告列表
+    function renderReportsWithPagination(filteredReports, page = 1) {
+      const itemsPerPage = 10;
+      const startIndex = (page - 1) * itemsPerPage;
+      const endIndex = startIndex + itemsPerPage;
+      
+      // 获取当前页的数据
+      const pageReports = filteredReports.slice(startIndex, endIndex);
+      
+      // 渲染当前页数据
+      const tbody = document.getElementById('reportTableBody');
+      tbody.innerHTML = '';
+      
+      if (pageReports.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6">暂无报告数据</td></tr>';
+        // 清空分页控件
+        const paginationContainer = document.getElementById('paginationContainer');
+        if (paginationContainer) {
+          paginationContainer.innerHTML = '';
+        }
+        return;
+      }
+      
+      pageReports.forEach((report, index) => {
+        // 获取状态信息
+        let statusInfo = statusMapping['pending']; // 默认状态为待下载
+        if (report.status) {
+          statusInfo = statusMapping[report.status] || statusInfo;
+        }
+        
+        // 对ID进行转义处理，确保字符串ID能正确传递
+        const reportId = report.id ? encodeURIComponent(report.id) : '';
+        // 获取MongoDB中的文件ID
+        const fileId = report.report ? encodeURIComponent(report.report) : '';
+        
+        // 转换任务类型为中文显示
+        const chineseTaskTypes = convertTaskTypesToChinese(report.task_str);
+        
+        const row = document.createElement('tr');
+        row.setAttribute('data-report-id', reportId); // 添加data属性便于查找
+        
+        // 移除状态检查，总是启用查看功能
+        const viewAction = `<a href="javascript:void(0)" onclick="viewReportDetail('${reportId}', '${fileId}')"><i class="fas fa-eye"></i> 查看</a>`;
+        
+        row.innerHTML = `
+          <td>${report.report_name || '未命名报告'}</td>
+          <td>${report.task_id || ''}</td>
+          <td>${chineseTaskTypes || ''}</td>
+          <td>${report.create_time || ''}</td>
+          <td><span id="status-${reportId}" class="status-badge ${statusInfo.class}">${statusInfo.text}</span></td>
+          <td>
+            <div class="action-dropdown">
+              <button class="btn-action"><i class="fas fa-ellipsis-v"></i></button>
+              <div class="action-dropdown-content">
+                ${viewAction}
+                <a href="javascript:void(0)" onclick="downloadReport('${reportId}', '${fileId}')"><i class="fas fa-download"></i> 下载</a>
+                <a href="javascript:void(0)" onclick="deleteReport('${reportId}')" class="text-danger"><i class="fas fa-trash"></i> 删除</a>
+              </div>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+      
+      // 添加首行特殊处理
+      setTimeout(() => {
+        const firstRow = document.querySelector('#reportTable tbody tr');
+        if (firstRow) {
+          const firstActionDropdown = firstRow.querySelector('.action-dropdown');
+          if (firstActionDropdown) {
+            firstActionDropdown.classList.add('first-row');
+          }
+        }
+      }, 0);
+      
+      // 渲染分页控件
+      const totalPages = Math.ceil(filteredReports.length / itemsPerPage);
+      renderPagination(totalPages, page, filteredReports.length);
+    }
+    
+    // 渲染分页控件
+    function renderPagination(totalPages, currentPage, totalItems) {
+      const paginationContainer = document.getElementById('paginationContainer');
+      if (!paginationContainer) return;
+      
+      paginationContainer.innerHTML = '';
+      
+      // 如果没有数据，不显示分页控件
+      if (totalPages <= 0) {
+        return;
+      }
+      
+      let paginationHTML = `
+        <div id="pagination" style="display: flex; justify-content: center; align-items: center; margin-top: 20px; gap: 10px;">
+          <button id="firstPage" class="btn btn-secondary" onclick="goToPage(1)">首页</button>
+          <button id="prevPage" class="btn btn-secondary" onclick="prevPage()">上一页</button>
+          <span id="pageInfo">${currentPage} / ${totalPages}</span>
+          <button id="nextPage" class="btn btn-secondary" onclick="nextPage()">下一页</button>
+          <button id="lastPage" class="btn btn-secondary" onclick="goToPage(${totalPages})">末页</button>
+          <span>
+            转到第<input type="number" id="pageInput" style="width: 60px; padding: 5px; margin: 0 5px;" min="1" max="${totalPages}" value="${currentPage}">页
+            <button class="btn btn-primary" onclick="jumpToPage()" style="padding: 5px 10px;">GO</button>
+          </span>
+        </div>
+      `;
+      
+      paginationContainer.innerHTML = paginationHTML;
+    }
+    
+    // 全局变量用于分页
+    let currentReports = [];
+    let currentPage = 1;
+    const itemsPerPage = 10;
+    let totalPages = 0;
+    
+    // 跳转到指定页
+    function goToPage(page) {
+      // 应用当前过滤和搜索条件
+      let filteredReports = currentReports;
+      
+      if (currentFilter !== 'all') {
+        filteredReports = currentReports.filter(report => {
+          const reportType = getReportType(report);
+          return reportType === currentFilter;
+        });
+      }
+      
+      // 应用搜索过滤
+      filteredReports = applySearchFilter(filteredReports);
+      
+      // 应用当前排序规则
+      filteredReports.sort((a, b) => {
+        let result = 0;
+        const dateA = new Date(a[currentSort.field]);
+        const dateB = new Date(b[currentSort.field]);
+        
+        if (dateA < dateB) {
+          result = -1;
+        } else if (dateA > dateB) {
+          result = 1;
+        }
+        
+        // 如果是降序排序，则反转结果
+        return currentSort.order === 'desc' ? -result : result;
+      });
+      
+      if (page >= 1 && page <= totalPages) {
+        currentPage = page;
+        renderReportsWithPagination(filteredReports, currentPage);
+        updatePaginationInfo();
+      }
+    }
+    
+    // 上一页
+    function prevPage() {
+      // 检查是否只有一页数据
+      if (totalPages <= 1) {
+        return;
+      }
+      if (currentPage > 1) {
+        goToPage(currentPage - 1);
+      }
+    }
+    
+    // 下一页
+    function nextPage() {
+      // 检查是否只有一页数据
+      if (totalPages <= 1) {
+        return;
+      }
+      if (currentPage < totalPages) {
+        goToPage(currentPage + 1);
+      }
+    }
+    
+    // 跳转到指定页码
+    function jumpToPage() {
+      // 检查是否只有一页数据
+      if (totalPages <= 1) {
+        return;
+      }
+      const pageInput = document.getElementById('pageInput');
+      if (pageInput) {
+        const page = parseInt(pageInput.value);
+        if (!isNaN(page) && page >= 1 && page <= totalPages) {
+          goToPage(page);
+        } else {
+          alert(`请输入有效的页码 (1-${totalPages})`);
+        }
+      }
+    }
+    
+    // 更新分页信息
+    function updatePaginationInfo() {
+      const pageInfo = document.getElementById('pageInfo');
+      const pageInput = document.getElementById('pageInput');
+      const firstPageBtn = document.getElementById('firstPage');
+      const prevPageBtn = document.getElementById('prevPage');
+      const nextPageBtn = document.getElementById('nextPage');
+      const lastPageBtn = document.getElementById('lastPage');
+      
+      if (pageInfo) {
+        pageInfo.textContent = `${currentPage} / ${totalPages}`;
+      }
+      
+      if (pageInput) {
+        pageInput.max = totalPages;
+        pageInput.value = currentPage;
+      }
+      
+      // 如果只有一页，禁用所有分页按钮
+      if (totalPages <= 1) {
+        if (firstPageBtn) firstPageBtn.disabled = true;
+        if (prevPageBtn) prevPageBtn.disabled = true;
+        if (nextPageBtn) nextPageBtn.disabled = true;
+        if (lastPageBtn) lastPageBtn.disabled = true;
+        if (pageInput) pageInput.disabled = true;
+      } else {
+        // 否则根据当前页码启用/禁用相应按钮
+        if (firstPageBtn) firstPageBtn.disabled = (currentPage === 1);
+        if (prevPageBtn) prevPageBtn.disabled = (currentPage === 1);
+        if (nextPageBtn) nextPageBtn.disabled = (currentPage === totalPages);
+        if (lastPageBtn) lastPageBtn.disabled = (currentPage === totalPages);
+        if (pageInput) pageInput.disabled = false;
+      }
+    }
+    
+    // 加载报告数据
+    function loadReports(taskName = null, reportType = null, startDate = null, endDate = null) {
+      // 构造查询参数
+      let url = '/api/reports';
+      let params = [];
+      
+      if (taskName) params.push(`task_name=${encodeURIComponent(taskName)}`);
+      if (reportType) params.push(`report_type=${encodeURIComponent(reportType)}`);
+      if (startDate) params.push(`start_date=${encodeURIComponent(startDate)}`);
+      if (endDate) params.push(`end_date=${encodeURIComponent(endDate)}`);
+      
+      if (params.length > 0) {
+        url += '?' + params.join('&');
+      }
+      
+      fetch(url)
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            currentReports = data.data;
+            totalPages = Math.ceil(currentReports.length / itemsPerPage);
+            currentPage = 1;
+            
+            // 应用当前过滤和搜索条件
+            let filteredReports = currentReports;
+            
+            if (currentFilter !== 'all') {
+              filteredReports = currentReports.filter(report => {
+                const reportType = getReportType(report);
+                return reportType === currentFilter;
+              });
+            }
+            
+            // 应用搜索过滤
+            filteredReports = applySearchFilter(filteredReports);
+            
+            // 应用当前排序规则
+            filteredReports.sort((a, b) => {
+              let result = 0;
+              const dateA = new Date(a[currentSort.field]);
+              const dateB = new Date(b[currentSort.field]);
+              
+              if (dateA < dateB) {
+                result = -1;
+              } else if (dateA > dateB) {
+                result = 1;
+              }
+              
+              // 如果是降序排序，则反转结果
+              return currentSort.order === 'desc' ? -result : result;
+            });
+            
+            // 渲染报告列表
+            renderReportsWithPagination(filteredReports, currentPage);
+          } else {
+            console.error('获取报告列表失败:', data.message);
+            document.getElementById('reportTableBody').innerHTML = '<tr><td colspan="6">获取报告列表失败: ' + data.message + '</td></tr>';
+            renderPagination(0, 1, 0);
+          }
+        })
+        .catch(error => {
+          console.error('获取报告列表出错:', error);
+          document.getElementById('reportTableBody').innerHTML = '<tr><td colspan="6">获取报告列表时发生错误</td></tr>';
+          renderPagination(0, 1, 0);
+        });
+    }
+
+    // 根据类型过滤报告
+    function filterReports(type) {
+      currentFilter = type;
+      // 更新标签页样式
+      document.querySelectorAll('#reportTabs .nav-link').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      
+      // 根据类型设置活动标签
+      switch(type) {
+        case 'task':
+          document.getElementById('task-tab').classList.add('active');
+          break;
+        case 'daily':
+          document.getElementById('daily-tab').classList.add('active');
+          break;
+        case 'weekly':
+          document.getElementById('weekly-tab').classList.add('active');
+          break;
+        case 'monthly':
+          document.getElementById('monthly-tab').classList.add('active');
+          break;
+        default:
+          document.getElementById('all-tab').classList.add('active');
+      }
+      
+      // 应用过滤和搜索并重新渲染
+      applyFiltersAndRender();
+    }
+
+    // 应用过滤和搜索并重新渲染
+    function applyFiltersAndRender() {
+      let filteredReports = allReports;
+
+      // 应用类型过滤
+      if (currentFilter !== 'all') {
+        filteredReports = allReports.filter(report => {
+          const reportType = getReportType(report);
+          return reportType === currentFilter;
+        });
+      }
+
+      // 应用搜索过滤
+      filteredReports = applySearchFilter(filteredReports);
+
+      // 渲染报告列表
+      renderReportsWithPagination(filteredReports, 1);
+    }
+
+    // 搜索报告
+    function searchReports() {
+      // 应用过滤和搜索并重新渲染
+      applyFiltersAndRender();
+    }
+
+    // 清空搜索条件
+    function clearSearch() {
+      document.getElementById('searchTaskName').value = '';
+      document.getElementById('searchReportType').value = '';
+      document.getElementById('searchStartDate').value = '';
+      document.getElementById('searchEndDate').value = '';
+      
+      // 应用过滤和搜索并重新渲染
+      applyFiltersAndRender();
+    }
+
+    // 应用搜索过滤
+    function applySearchFilter(reports) {
+      const searchTaskName = document.getElementById('searchTaskName').value.toLowerCase();
+      const searchReportType = document.getElementById('searchReportType').value;
+      const searchStartDate = document.getElementById('searchStartDate').value;
+      const searchEndDate = document.getElementById('searchEndDate').value;
+
+      return reports.filter(report => {
+        // 按任务名称搜索
+        if (searchTaskName && !report.task_id.toLowerCase().includes(searchTaskName)) {
+          return false;
+        }
+
+        // 按报告类型搜索
+        if (searchReportType) {
+          const reportType = getReportType(report);
+          if (reportType !== searchReportType) {
+            return false;
+          }
+        }
+
+        // 按开始时间搜索
+        if (searchStartDate) {
+          const searchStart = new Date(searchStartDate);
+          const reportDate = new Date(report.create_time);
+          if (reportDate < searchStart) {
+            return false;
+          }
+        }
+
+        // 按结束时间搜索
+        if (searchEndDate) {
+          const searchEnd = new Date(searchEndDate);
+          const reportDate = new Date(report.create_time);
+          if (reportDate > searchEnd) {
+            return false;
+          }
+        }
+
+        return true;
+      });
+    }
+
+    // 获取报告类型
+    function getReportType(report) {
+      if (report.report_name && report.report_name.includes('任务')) {
+        return 'task';
+      } else if (report.report_name && (report.report_name.includes('日报') || report.report_name.includes('日报告'))) {
+        return 'daily';
+      } else if (report.report_name && (report.report_name.includes('周报') || report.report_name.includes('周报告'))) {
+        return 'weekly';
+      } else if (report.report_name && (report.report_name.includes('月报') || report.report_name.includes('月报告'))) {
+        return 'monthly';
+      }
+      return 'task';
+    }
+
+    // 将任务类型转换为中文显示
+    function convertTaskTypesToChinese(taskStr) {
+      if (!taskStr) return '';
+      
+      // 尝试解析为JSON数组
+      try {
+        const taskTypes = JSON.parse(taskStr);
+        if (Array.isArray(taskTypes)) {
+          // 将英文任务类型转换为中文显示
+          const chineseTaskTypes = taskTypes.map(type => taskTypeMapping[type] || type);
+          return chineseTaskTypes.join(', ');
+        }
+      } catch (e) {
+        // 如果不是JSON数组，按逗号分割处理
+        const taskTypes = taskStr.split(',').map(type => type.trim());
+        const chineseTaskTypes = taskTypes.map(type => taskTypeMapping[type] || type);
+        return chineseTaskTypes.join(', ');
+      }
+      
+      // 默认情况直接返回
+      return taskStr;
+    }
+
+    // 查看报告详情
+    function viewReportDetail(id, fileId) {
+      // 检查ID是否有效
+      if (!id || id.toString().trim() === '') {
+        alert('无效的报告ID');
+        return;
+      }
+      
+      // 从当前报告列表中查找对应的报告
+      const report = currentReports.find(r => r.id == id);
+      
+      if (report) {
+        // 显示报告详情
+        showReportDetail(report);
+      } else {
+        // 如果在当前列表中找不到，则通过API获取
+        fetch(`/api/reports/${encodeURIComponent(id)}`)
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              showReportDetail(data.data);
+            } else {
+              alert('获取报告详情失败: ' + data.message);
+            }
+          })
+          .catch(error => {
+            console.error('获取报告详情出错:', error);
+            alert('获取报告详情出错: ' + error.message);
+          });
+      }
+    }
+    
+    // 显示报告详情
+    function showReportDetail(report) {
+      // 转换任务类型为中文显示
+      const chineseTaskTypes = convertTaskTypesToChinese(report.task_str);
+      
+      // 获取状态信息
+      let statusInfo = statusMapping['pending']; // 默认状态为待下载
+      if (report.status) {
+        statusInfo = statusMapping[report.status] || statusInfo;
+      }
+      
+      // 生成唯一的请求ID
+      const requestId = report.report;
+      
+      // 保存当前请求ID
+      window.currentReportViewRequest = requestId;
+      
+      // URL编码报告名称
+      const encodedReportName = encodeURIComponent(report.report_name || '');
+      
+      const detailBody = document.getElementById('reportDetailBody');
+      detailBody.innerHTML = `
+        <div class="row">
+          <div class="col-md-12">
+            <h6>基本信息</h6>
+            <table class="table">
+              <tr>
+                <td>报告名称</td>
+                <td>${report.report_name || ''}</td>
+              </tr>
+              <tr>
+                <td>任务ID</td>
+                <td>${report.task_id || ''}</td>
+              </tr>
+              <tr>
+                <td>项目ID</td>
+                <td>${report.project_id !== undefined && report.project_id !== null ? report.project_id : '无'}</td>
+              </tr>
+              <tr>
+                <td>报告地址ID</td>
+                <td>${report.report || ''}</td>
+              </tr>
+              <tr>
+                <td>创建时间</td>
+                <td>${report.create_time || ''}</td>
+              </tr>
+              <tr>
+                <td>任务类型</td>
+                <td>${chineseTaskTypes || ''}</td>
+              </tr>
+              <tr>
+                <td>状态</td>
+                <td id="detailTaskStatus"></td>
+              </tr>
+
+            </table>
+            
+            <div class="mt-4">
+              <div id="loadingProgress" style="display: none; margin-bottom: 10px;">
+                <div style="display: flex; align-items: center;">
+                  <div style="flex-grow: 1; height: 20px; background-color: #f0f0f0; border-radius: 10px; margin-right: 10px;">
+                    <div id="progressBar" style="height: 100%; width: 0%; background-color: #165DFF; border-radius: 10px; transition: width 0.3s;"></div>
+                  </div>
+                  <div id="progressText" style="width: 50px; font-size: 14px;">0%</div>
+                </div>
+              </div>
+              <iframe id="reportPdfViewer" src="/api/reports/${encodeURIComponent(report.report)}/view?requestId=${requestId}&report_name=${encodedReportName}" width="100%" height="600px" style="border: 1px solid #ccc;"></iframe>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      // 初始化WebSocket连接以接收进度更新
+      initializeProgressWebSocket(requestId);
+      
+      // 设置状态显示
+      let statusClass = '';
+      switch(statusInfo.text) {
+        case '待下载':
+          statusClass = 'status-pending';
+          break;
+        case '下载中':
+          statusClass = 'status-processing';
+          break;
+        case '下载完成':
+          statusClass = 'status-success';
+          break;
+        default:
+          statusClass = 'status-pending';
+      }
+      document.getElementById('detailTaskStatus').innerHTML = `<span class="status-badge ${statusClass}">${statusInfo.text}</span>`;
+
+      // 设置模态框标题
+      document.getElementById('reportDetailTitle').textContent = report.report_name || '报告详情';
+      
+      // 显示模态框
+      const modalElement = document.getElementById('reportDetailModal');
+      const modal = new bootstrap.Modal(modalElement);
+          
+      // 添加关闭事件监听器
+      const hiddenHandler = function () {
+        // 清理可能正在加载的资源
+        const iframe = document.getElementById('reportPdfViewer');
+        if (iframe) {
+          // 清除iframe的src以中断可能正在进行的请求
+          iframe.src = '';
+        }
+            
+        // 移除焦点
+        const activeElement = document.activeElement;
+        if (activeElement && modalElement.contains(activeElement)) {
+          activeElement.blur();
+        }
+        
+        // 如果有正在进行的报告查看请求，通知后端取消加载
+        if (window.currentReportViewRequest === requestId) {
+          // 发送API请求通知后端取消加载
+          fetch('/api/reports/cancel-loading', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              requestId: requestId
+            })
+          }).catch(err => {
+            // 忽略错误，因为请求可能已经完成或取消
+            console.log('Failed to cancel report loading:', err);
+          });
+          
+          // 清除当前请求ID
+          window.currentReportViewRequest = null;
+        }
+        
+        // 移除事件监听器以避免内存泄漏
+        modalElement.removeEventListener('hidden.bs.modal', hiddenHandler);
+      };
+      
+      modalElement.addEventListener('hidden.bs.modal', hiddenHandler);
+      
+      modal.show();
+    }
+    
+    // 下载报告
+    function downloadReport(reportId, fileId) {
+      // 设置状态为"下载中"
+      changeReportStatus(reportId, 'processing');
+      
+      // 创建唯一的请求ID用于进度跟踪
+      const requestId = fileId;
+      
+      // 获取报告名称
+      const report = currentReports.find(r => r.id == reportId);
+      let reportName = `report_${reportId}`; // 设置默认名称
+      
+      if (report && report.report_name) {
+        reportName = report.report_name;
+      }
+      
+      // 初始化WebSocket连接以接收进度更新
+      initializeDownloadProgressWebSocket(requestId, reportId);
+      
+      // 调用接口从MongoDB下载报告，同时传递报告名称
+      fetch(`/api/reports/${fileId}/download?requestId=${requestId}&reportName=${encodeURIComponent(reportName)}`)
+      .then(response => {
+        if (response.ok) {
+          // 获取文件名
+          const contentDisposition = response.headers.get('Content-Disposition');
+          let filename = reportName;
+          if (contentDisposition) {
+            const filenameMatch = contentDisposition.match(/filename="?([^"]+)"?/);
+            if (filenameMatch && filenameMatch[1]) {
+              filename = filenameMatch[1];
+            }
+          }
+          
+          // 返回blob
+          return response.blob().then(blob => ({ blob, filename }));
+        }
+        // 处理非2xx响应
+        return response.json().then(data => {
+          throw new Error(data.detail || '下载失败');
+        }).catch(e => {
+          // 如果无法解析JSON，则使用状态文本
+          if (e instanceof SyntaxError) {
+            throw new Error(`${response.status} ${response.statusText}`);
+          }
+          throw e;
+        });
+      })
+      .then(({ blob, filename }) => {
+        // 下载完成后设置状态为"下载完成"
+        changeReportStatus(reportId, 'success');
+        
+        // 创建下载链接
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+        
+        alert('报告下载完成');
+      })
+      .catch(error => {
+        console.error('下载报告出错:', error);
+        // 下载失败，设置状态为"下载失败"
+        changeReportStatus(reportId, 'download_failed');
+        alert('报告下载失败: ' + error.message);
+      });
+      
+      console.log('开始下载报告 ID: ' + reportId);
+    }
+    
+    // 删除报告
+    function deleteReport(reportId) {
+      if (confirm('确定要删除这个报告吗？')) {
+        alert('已删除报告 ID: ' + reportId);
+        // 这里可以添加实际的删除逻辑
+      }
+    }
+    
+    // 更改报告状态
+    function changeReportStatus(reportId, newStatus) {
+      // 更新内存中的报告状态
+      const report = currentReports.find(r => r.id == reportId);
+      if (report) {
+        report.status = newStatus;
+      }
+      
+      // 更新表格中的状态显示
+      const statusElement = document.getElementById(`status-${reportId}`);
+      if (statusElement) {
+        const statusInfo = statusMapping[newStatus] || statusMapping['pending'];
+        statusElement.textContent = statusInfo.text;
+        statusElement.className = `status-badge ${statusInfo.class}`;
+        
+        // 同时更新操作按钮的可用性
+        updateActionButtons(reportId, newStatus);
+      }
+      
+      // 更新详情模态框中的状态显示（如果模态框是打开的）
+      const detailStatusElement = document.getElementById('detailTaskStatus');
+      if (detailStatusElement) {
+        const statusInfo = statusMapping[newStatus] || statusMapping['pending'];
+        detailStatusElement.innerHTML = `<span class="status-badge ${statusInfo.class}">${statusInfo.text}</span>`;
+      }
+      
+      // 这里可以添加实际向服务器发送状态更新请求的逻辑
+      console.log('更改报告 ' + reportId + ' 的状态为: ' + newStatus);
+    }
+    
+    // 初始化WebSocket连接以接收进度更新
+    function initializeProgressWebSocket(requestId) {
+      // 创建WebSocket连接
+      const ws = new WebSocket('ws://localhost:9999');
+      
+      ws.onopen = function(event) {
+        console.log('WebSocket连接已建立');
+        
+        // 发送订阅消息
+        const subscribeMessage = {
+          type: 'subscribe_report_progress',
+          request_id: requestId
+        };
+        ws.send(JSON.stringify(subscribeMessage));
+      };
+      
+      ws.onmessage = function(event) {
+        try {
+          const data = JSON.parse(event.data);
+          
+          // 检查是否是进度更新消息
+          if (data.type === 'report_progress') {
+            // 显示进度条
+            const loadingProgress = document.getElementById('loadingProgress');
+            if (loadingProgress) {
+              loadingProgress.style.display = 'block';
+            }
+            
+            // 更新进度条
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            
+            if (progressBar && progressText) {
+              progressBar.style.width = data.progress + '%';
+              progressText.textContent = data.progress.toFixed(1) + '%';
+            }
+            
+            // 进度达到100%时保持进度条显示
+            if (data.progress >= 100) {
+              // 不再隐藏进度条，保持显示最终状态
+              console.log('文件加载完成，进度条保持显示');
+            }
+          }
+        } catch (e) {
+          console.error('解析WebSocket消息时出错:', e);
+        }
+      };
+      
+      ws.onclose = function(event) {
+        console.log('WebSocket连接已关闭');
+      };
+      
+      ws.onerror = function(error) {
+        console.error('WebSocket错误:', error);
+      };
+      
+      // 将WebSocket连接存储在全局变量中，以便在需要时关闭
+      window.reportProgressWebSocket = ws;
+    }
+    
+    // 初始化下载进度WebSocket连接
+    function initializeDownloadProgressWebSocket(requestId, reportId) {
+      // 创建WebSocket连接
+      const ws = new WebSocket('ws://localhost:9999');
+      
+      ws.onopen = function(event) {
+        console.log('下载进度WebSocket连接已建立');
+        
+        // 发送订阅消息
+        const subscribeMessage = {
+          type: 'subscribe_report_progress',
+          request_id: requestId
+        };
+        ws.send(JSON.stringify(subscribeMessage));
+      };
+      
+      ws.onmessage = function(event) {
+        try {
+          const data = JSON.parse(event.data);
+          
+          // 检查是否是进度更新消息
+          if (data.type === 'report_progress') {
+            // 更新状态显示为百分比
+            const statusElement = document.getElementById(`status-${reportId}`);
+            if (statusElement) {
+              statusElement.textContent = data.progress.toFixed(1) + '%';
+              statusElement.className = 'status-badge status-processing';
+            }
+            
+            // 进度达到100%时更新状态
+            if (data.progress >= 100) {
+              // 状态将在下载完成后由downloadReport函数更新
+              console.log('文件下载进度完成');
+            }
+          }
+        } catch (e) {
+          console.error('解析WebSocket消息时出错:', e);
+        }
+      };
+      
+      ws.onclose = function(event) {
+        console.log('下载进度WebSocket连接已关闭');
+      };
+      
+      ws.onerror = function(error) {
+        console.error('下载进度WebSocket错误:', error);
+      };
+      
+      // 将WebSocket连接存储在全局变量中，以便在需要时关闭
+      window.reportDownloadProgressWebSocket = ws;
+    }
+    
+    // 更新操作按钮的可用性
+    function updateActionButtons(reportId, status) {
+      // 查找对应报告的操作按钮
+      const row = document.querySelector(`tr[data-report-id="${reportId}"]`);
+      if (row) {
+        const actionDropdown = row.querySelector('.action-dropdown');
+        if (actionDropdown) {
+          const dropdownContent = actionDropdown.querySelector('.action-dropdown-content');
+          if (dropdownContent) {
+            // 获取当前报告的fileId
+            const report = currentReports.find(r => r.id == reportId);
+            const fileId = report && report.report ? report.report : '';
+            
+            // 移除状态检查，总是启用查看功能
+            dropdownContent.innerHTML = `
+              <a href="javascript:void(0)" onclick="viewReportDetail('${reportId}', '${fileId}')"><i class="fas fa-eye"></i> 查看</a>
+              <a href="javascript:void(0)" onclick="downloadReport('${reportId}', '${fileId}')"><i class="fas fa-download"></i> 下载</a>
+              <a href="javascript:void(0)" onclick="deleteReport('${reportId}')" class="text-danger"><i class="fas fa-trash"></i> 删除</a>
+            `;
+          }
+        }
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目进度报告</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            margin: 20px;
+            line-height: 1.6;
+        }
+        h2 {
+            color: #333;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+            margin-top: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        .green {
+            background-color: #90ee90;
+        }
+        .red {
+            color: red;
+        }
+        .highlight {
+            background-color: #e6f7ff;
+        }
+        input[type="text"] {
+            width: 90%;
+            border: none;
+            text-align: center;
+            background-color: transparent;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            background-color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <h2>项目天气情况</h2>
+    <table>
+        <tr>
+            <th>天气</th>
+            <td>晴</td>
+            <th>风速</th>
+            <td>-</td>
+            <th>气温</th>
+            <td>6/17℃</td>
+        </tr>
+    </table>
+
+    <h2>劳动力计划表</h2>
+    <table>
+        <tr>
+            <th>区域</th>
+            <th>当前人数</th>
+            <th>后续人数</th>
+        </tr>
+        <tr>
+            <td>升压站</td>
+            <td>85</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>南区二标段</td>
+            <td>24</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>南区四标段</td>
+            <td>151</td>
+            <td>-</td>
+        </tr>
+        <tr>
+            <td>南区五标段</td>
+            <td>234</td>
+            <td>-</td>
+        </tr>
+    </table>
+
+    <h2>项目综合进度</h2>
+    <table>
+        <tr>
+            <th>序号</th>
+            <th>工作区</th>
+            <th>计划开始</th>
+            <th>计划结束</th>
+            <th>新增完成进度</th>
+            <th>工作区进度</th>
+            <th>总进度权重</th>
+            <th>项目总进度</th>
+            <th>说明</th>
+        </tr>
+        <tr>
+            <td>1</td>
+            <td>道路</td>
+            <td>2025.07.13</td>
+            <td>2025.08.18</td>
+            <td>0.00%</td>
+            <td class="green">97.67%</td>
+            <td class="red">0.02</td>
+            <td rowspan="8" class="green">46.77%</td>
+            <td rowspan="8">1、1-3标段暂停施工；<br>2、围栏暂停施工</td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td>升压站</td>
+            <td>2025.07.12</td>
+            <td>2025.10.20</td>
+            <td>0.00%</td>
+            <td class="green">86.45%</td>
+            <td class="red">0.37</td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td>1标段</td>
+            <td class="red">2026.01.01</td>
+            <td class="red">2026.06.30</td>
+            <td>0.00%</td>
+            <td class="red">0.00%</td>
+            <td class="red">0.13</td>
+        </tr>
+        <tr>
+            <td>4</td>
+            <td>2标段</td>
+            <td>2025.09.20</td>
+            <td>2025.12.30</td>
+            <td>0.00%</td>
+            <td>0.00%</td>
+            <td class="red">0.10</td>
+        </tr>
+        <tr>
+            <td>5</td>
+            <td>3标段</td>
+            <td class="red">2026.01.01</td>
+            <td class="red">2026.06.30</td>
+            <td>0.00%</td>
+            <td class="red">0.00%</td>
+            <td class="red">0.10</td>
+        </tr>
+        <tr>
+            <td>6</td>
+            <td>4标段</td>
+            <td>2025.07.13</td>
+            <td>2025.12.30</td>
+            <td>1.21%</td>
+            <td class="green">51.72%</td>
+            <td class="red">0.13</td>
+        </tr>
+        <tr>
+            <td>7</td>
+            <td>5标段</td>
+            <td>2025.07.13</td>
+            <td>2025.12.30</td>
+            <td>2.23%</td>
+            <td class="green">46.98%</td>
+            <td class="red">0.13</td>
+        </tr>
+        <tr>
+            <td>8</td>
+            <td>围栏</td>
+            <td>2025.09.10</td>
+            <td>2025.12.30</td>
+            <td>0.00%</td>
+            <td class="red">0.00%</td>
+            <td class="red">0.02</td>
+        </tr>
+    </table>
+<h2>现场施工照片</h2>
+<table>
+    <tr>
+        <th>名称</th>
+        <th>照片</th>
+    </tr>
+    <tr>
+        <td>汇集线路基础验收</td>
+        <td><img src="https://example.com/image1.jpg" alt="汇集线路基础验收"></td>
+    </tr>
+    <tr>
+        <td>北区汇集站俯视图</td>
+        <td><img src="https://example.com/image2.jpg" alt="北区汇集站俯视图"></td>
+    </tr>
+<h2>升压站进度</h2>
+<table>
+    <tr>
+        <th>序号</th>
+        <th>工作项</th>
+        <th>计划开始</th>
+        <th>计划结束</th>
+        <th>新增完成进度</th>
+        <th>工作项进度</th>
+        <th>升压站进度权重</th>
+        <th>升压站总进度</th>
+        <th>说明</th>
+    </tr>
+    <tr>
+        <td>1</td>
+        <td>220kV GIS 室</td>
+        <td>2025.07.12</td>
+        <td>2025.10.20</td>
+        <td>0.00%</td>
+        <td class="green">96.50%</td>
+        <td class="red">0.12</td>
+        <td rowspan="13" class="green">90.44%</td>
+        <td rowspan="13">暂无</td>
+    </tr>
+    <tr>
+        <td>2</td>
+        <td>35 kV配电室</td>
+        <td>2025.07.12</td>
+        <td>2025.10.20</td>
+        <td>0.00%</td>
+        <td class="green">96.50%</td>
+        <td class="red">0.12</td>
+    </tr>
+    <tr>
+        <td>3</td>
+        <td>二次设备室</td>
+        <td>2025.07.12</td>
+        <td>2025.10.20</td>
+        <td>0.00%</td>
+        <td class="green">96.50%</td>
+        <td class="red">0.12</td>
+    </tr>
+    <tr>
+        <td>4</td>
+        <td>220kV主变及室外构架</td>
+        <td>2025.07.12</td>
+        <td>2025.10.20</td>
+        <td>0.00%</td>
+        <td class="green">98.60%</td>
+        <td class="red">0.1</td>
+    </tr>
+    <tr>
+        <td>5</td>
+        <td>室外SVG设备区</td>
+        <td>2025.07.12</td>
+        <td>2025.10.20</td>
+        <td>0.00%</td>
+        <td class="green">100%</td>
+        <td class="red">0.08</td>
+    </tr>
+    <tr>
+        <td>6</td>
+        <td>附属用房及水泵房</td>
+        <td>2025.07.12</td>
+        <td>2025.10.20</td>
+        <td>0.00%</td>
+        <td class="green">51.00%</td>
+        <td class="red">0.06</td>
+    </tr>
+    <tr>
+        <td>7</td>
+        <td>办公用房</td>
+        <td>2025.07.12</td>
+        <td>2025.10.20</td>
+        <td>0.00%</td>
+        <td class="green">84.00%</td>
+        <td class="red">0.1</td>
+    </tr>
+    <tr>
+        <td>8</td>
+        <td>警卫室</td>
+        <td>2025.07.12</td>
+        <td>2025.10.20</td>
+        <td>0.00%</td>
+        <td class="green">67.50%</td>
+        <td class="red">0.05</td>
+    </tr>
+    <tr>
+        <td>9</td>
+        <td>室外电缆沟</td>
+        <td>2025.07.12</td>
+        <td>2025.09.20</td>
+        <td>0.00%</td>
+        <td class="green">100.00%</td>
+        <td class="red">0.05</td>
+    </tr>
+    <tr>
+        <td>10</td>
+        <td>主变事故油池及危废库</td>
+        <td>2025.07.12</td>
+        <td>2025.09.30</td>
+        <td>0.00%</td>
+        <td class="green">95.00%</td>
+        <td class="red">0.05</td>
+    </tr>
+    <tr>
+        <td>11</td>
+        <td>污水处理区</td>
+        <td>2025.07.12</td>
+        <td>2025.09.30</td>
+        <td>0.00%</td>
+        <td class="green">90.00%</td>
+        <td class="red">0.05</td>
+    </tr>
+    <tr>
+        <td>12</td>
+        <td>围墙</td>
+        <td>2025.8.10</td>
+        <td>2025.09.30</td>
+        <td>0.00%</td>
+        <td class="green">85.00%</td>
+        <td class="red">0.05</td>
+    </tr>
+    <tr>
+        <td>13</td>
+        <td>场区道路</td>
+        <td>2025.8.28</td>
+        <td>2025.09.30</td>
+        <td>0.00%</td>
+        <td class="green">90.00%</td>
+        <td class="red">0.05</td>
+    </tr>
+<h2>4标段</h2>
+<table>
+    <tr>
+        <th>工序</th>
+        <th>计量单位</th>
+        <th>设计总量</th>
+        <th>计划开始</th>
+        <th>计划结束</th>
+        <th>新增完成</th>
+        <th>累计完成</th>
+        <th>工序进度</th>
+        <th>标段进度权重</th>
+        <th>标段综合进度</th>
+    </tr>
+    <tr>
+        <td>桩基安装</td>
+        <td>MW</td>
+        <td>147.658</td>
+        <td>2024.09.10</td>
+        <td>2024.12.01</td>
+        <td>0</td>
+        <td>145.19</td>
+        <td class="green">98.33%</td>
+        <td class="red">0.07</td>
+        <td rowspan="7" class="green">54.40%</td>
+    </tr>
+    <tr>
+        <td>支架安装</td>
+        <td>MW</td>
+        <td>147.658</td>
+        <td>2025.08.02</td>
+        <td>2025.10.30</td>
+        <td>0</td>
+        <td>49.65</td>
+        <td class="green">33.62%</td>
+        <td class="red">0.25</td>
+    </tr>
+    <tr>
+        <td>组件安装</td>
+        <td>MW</td>
+        <td>147.658</td>
+        <td>2025.08.03</td>
+        <td>2025.11.15</td>
+        <td>13.44</td>
+        <td>37.59</td>
+        <td class="green">25.46%</td>
+        <td class="red">0.25</td>
+    </tr>
+    <tr>
+        <td>低压线缆</td>
+        <td>MW</td>
+        <td>147.658</td>
+        <td>2025.08.04</td>
+        <td>2025.11.20</td>
+        <td>0</td>
+        <td>147.19</td>
+        <td class="green">99.68%</td>
+        <td class="red">0.14</td>
+    </tr>
+    <tr>
+        <td>高压线缆</td>
+        <td>MW</td>
+        <td>147.658</td>
+        <td>2025.08.05</td>
+        <td>2025.10.15</td>
+        <td>0</td>
+        <td>142.23</td>
+        <td class="green">96.32%</td>
+        <td class="red">0.12</td>
+    </tr>
+    <tr>
+        <td>逆变器安装</td>
+        <td>台</td>
+        <td>350</td>
+        <td>2025.08.06</td>
+        <td>2025.11.10</td>
+        <td>0</td>
+        <td>108</td>
+        <td class="green">30.86%</td>
+        <td class="red">0.04</td>
+    </tr>
+    <tr>
+        <td>箱变安装</td>
+        <td>台</td>
+        <td>35</td>
+        <td>2025.08.07</td>
+        <td>2025.10.15</td>
+        <td>2</td>
+        <td>30</td>
+        <td class="green">85.70%</td>
+        <td class="red">0.07</td>
+    </tr>
+    <tr>
+        <td>调试工作</td>
+        <td>项</td>
+        <td>10</td>
+        <td>2025.08.08</td>
+        <td>2025.11.30</td>
+        <td>0</td>
+        <td>0</td>
+        <td>0.00%</td>
+        <td class="red">0.06</td>
+    </tr>
+</table>
+
+<h2>5标段</h2>
+<table>
+    <tr>
+        <th>工序</th>
+        <th>计量单位</th>
+        <th>设计总量</th>
+        <th>计划开始</th>
+        <th>计划结束</th>
+        <th>新增完成</th>
+        <th>累计完成</th>
+        <th>工序进度</th>
+        <th>标段进度权重</th>
+        <th>标段综合进度</th>
+    </tr>
+    <tr>
+        <td>桩基安装</td>
+        <td>MW</td>
+        <td>147.658</td>
+        <td>2024.09.10</td>
+        <td>2024.12.01</td>
+        <td>0</td>
+        <td>145.19</td>
+        <td class="green">98.33%</td>
+        <td class="red">0.07</td>
+        <td rowspan="7" class="green">54.40%</td>
+    </tr>
+    <tr>
+        <td>支架安装</td>
+        <td>MW</td>
+        <td>147.658</td>
+        <td>2025.08.02</td>
+        <td>2025.10.30</td>
+        <td>0</td>
+        <td>49.65</td>
+        <td class="green">33.62%</td>
+        <td class="red">0.25</td>
+    </tr>
+    <tr>
+        <td>组件安装</td>
+        <td>MW</td>
+        <td>147.658</td>
+        <td>2025.08.03</td>
+        <td>2025.11.15</td>
+        <td>13.44</td>
+        <td>37.59</td>
+        <td class="green">25.46%</td>
+        <td class="red">0.25</td>
+    </tr>
+    <tr>
+        <td>低压线缆</td>
+        <td>MW</td>
+        <td>147.658</td>
+        <td>2025.08.04</td>
+        <td>2025.11.20</td>
+        <td>0</td>
+        <td>147.19</td>
+        <td class="green">99.68%</td>
+        <td class="red">0.14</td>
+    </tr>
+    <tr>
+        <td>高压线缆</td>
+        <td>MW</td>
+        <td>147.658</td>
+        <td>2025.08.05</td>
+        <td>2025.10.15</td>
+        <td>0</td>
+        <td>142.23</td>
+        <td class="green">96.32%</td>
+        <td class="red">0.12</td>
+    </tr>
+    <tr>
+        <td>逆变器安装</td>
+        <td>台</td>
+        <td>350</td>
+        <td>2025.08.06</td>
+        <td>2025.11.10</td>
+        <td>0</td>
+        <td>108</td>
+        <td class="green">30.86%</td>
+        <td class="red">0.04</td>
+    </tr>
+    <tr>
+        <td>箱变安装</td>
+        <td>台</td>
+        <td>35</td>
+        <td>2025.08.07</td>
+        <td>2025.10.15</td>
+        <td>2</td>
+        <td>30</td>
+        <td class="green">85.70%</td>
+        <td class="red">0.07</td>
+    </tr>
+    <tr>
+        <td>调试工作</td>
+        <td>项</td>
+        <td>10</td>
+        <td>2025.08.08</td>
+        <td>2025.11.30</td>
+        <td>0</td>
+        <td>0</td>
+        <td>0.00%</td>
+        <td class="red">0.06</td>
+    </tr>
+</table>
+
+    <script>
+        // 将表格转换为可编辑
+        function makeTableEditable() {
+            const tables = document.querySelectorAll('table');
+            
+            tables.forEach((table, tableIndex) => {
+                // 为每个表格添加操作按钮
+                const buttonContainer = document.createElement('div');
+                buttonContainer.style.margin = '10px 0';
+                
+                const addButton = document.createElement('button');
+                addButton.textContent = '增加行';
+                addButton.onclick = function() { addRow(table); };
+                
+                const addColButton = document.createElement('button');
+                addColButton.textContent = '增加列';
+                addColButton.onclick = function() { addColumn(table); };
+                
+                const removeColButton = document.createElement('button');
+                removeColButton.textContent = '删除最后一列';
+                removeColButton.onclick = function() { removeColumn(table); };
+                
+                buttonContainer.appendChild(addButton);
+                buttonContainer.appendChild(addColButton);
+                buttonContainer.appendChild(removeColButton);
+                
+                // 将按钮插入到表格前
+                table.parentNode.insertBefore(buttonContainer, table);
+                
+                const rows = table.querySelectorAll('tr');
+                
+                // 跳过表头行，从第二行开始处理
+                for (let i = 1; i < rows.length; i++) {
+                    const cells = rows[i].querySelectorAll('td');
+                    
+                    // 对于大多数数据单元格，使其可编辑
+                    cells.forEach((cell, index) => {
+                        // 跳过一些特定的只读列，比如序号列（通常是第一列）
+                        if (index > 0) {
+                            const cellText = cell.textContent;
+                            cell.innerHTML = `<input type="text" value="${cellText}">`;
+                        }
+                    });
+                }
+            });
+        }
+
+        // 增加行
+        function addRow(table) {
+            const tbody = table.querySelector('tbody') || table;
+            const rows = table.querySelectorAll('tr');
+            const columnCount = rows[0].querySelectorAll('th, td').length;
+            
+            const newRow = document.createElement('tr');
+            
+            for (let i = 0; i < columnCount; i++) {
+                const newCell = document.createElement('td');
+                if (i === 0 && !isNaN(parseInt(rows[rows.length-1].cells[0].textContent))) {
+                    // 如果第一列是数字，则递增
+                    const lastRowNumber = parseInt(rows[rows.length-1].cells[0].textContent);
+                    newCell.textContent = lastRowNumber + 1;
+                } else {
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.value = '';
+                    newCell.appendChild(input);
+                }
+                newRow.appendChild(newCell);
+            }
+            
+            tbody.appendChild(newRow);
+        }
+
+        // 增加列
+        function addColumn(table) {
+            const rows = table.querySelectorAll('tr');
+            
+            // 为表头添加新列
+            const headerCell = document.createElement('th');
+            const headerInput = document.createElement('input');
+            headerInput.type = 'text';
+            headerInput.placeholder = '新列标题';
+            headerCell.appendChild(headerInput);
+            rows[0].appendChild(headerCell);
+            
+            // 为数据行添加新列
+            for (let i = 1; i < rows.length; i++) {
+                const newCell = document.createElement('td');
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = '';
+                newCell.appendChild(input);
+                rows[i].appendChild(newCell);
+            }
+        }
+
+        // 删除最后一列
+        function removeColumn(table) {
+            const rows = table.querySelectorAll('tr');
+            
+            // 确保至少保留一列
+            if (rows[0].querySelectorAll('th, td').length <= 1) {
+                alert('不能删除最后一列');
+                return;
+            }
+            
+            // 删除每一行的最后一列
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('th, td');
+                if (cells.length > 0) {
+                    row.removeChild(cells[cells.length - 1]);
+                }
+            });
+        }
+
+        // 页面加载完成后初始化可编辑表格
+        document.addEventListener('DOMContentLoaded', function() {
+            makeTableEditable();
+        });
+    </script>
+</body>
+</html>

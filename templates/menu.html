@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boeye控制系统</title>
+  <!-- 引入 Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: white;
+      overflow: hidden; /* 添加此行以隐藏body滚动条 */
+    }
+    
+    .nav-pills .nav-link.active {
+      background-color: #0F172A;
+    }
+
+    .table th,
+    .table td {
+      vertical-align: middle;
+    }
+    .navbar-project {
+      font-family: 'Microsoft YaHei', Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: #ff6600;
+      text-decoration: none;
+      padding-right: 8px;
+      transition: color 0.3s ease;
+    }
+    
+    .navbar-project:hover {
+      color: #ff6600;
+    }
+    
+    #projectSelect {
+      background-color: #343a40;
+      color: #ffffff;
+      border: 1px solid #6c757d;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-family: 'Microsoft YaHei', Arial, sans-serif;
+      font-size: 14px;
+    }
+    
+    /* 添加容器样式以控制高度和滚动 */
+    .main-container {
+      height: 100vh;
+      overflow: hidden;
+    }
+    
+    .content-container {
+      height: calc(100vh - 56px); /* 减去导航栏高度 */
+      overflow: hidden;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="main-container">
+    <!-- 顶部导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="#">上海博珖机器人有限公司</a>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a class="nav-link" href="#" onclick="switchToHomePage(); return false;">首页</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" onclick="switchToBasicData(); return false;">基础数据</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" onclick="switchToOperationManagement(); return false;">运营管理</a>
+            </li>
+          </ul>
+        </div>
+        <div class="d-flex align-items-center">
+          <div class="d-flex align-items-center">
+            <select class="language-select" id="languageSelect">
+              <option value="CN">CN</option>
+              <option value="EN">EN</option>
+            </select>
+            <div class="region-selector">
+              <a class="navbar-project" href="#">项目区域</a>
+              <select class="dropdown-toggle" id="projectSelect" onchange="switchProjectArea()">
+                <option value="">加载中...</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="content-container">
+      <div class="row mt-3" style="height: 100%; margin: 0;">
+
+        <!-- 右侧内容区域 -->
+        <div class="col-12" style="height: 100%;">
+          <div id="contentContainer" class="table-container" style="height: 100%;">
+            <!-- 默认显示的内容 -->
+            <div id="indexContent" class="content-section" style="height: 100%;">
+              <!-- 嵌入 dingyue.html 的 iframe -->
+              <iframe id="indexIframe" src="/dingyue.html" width="100%" height="100%" frameborder="0" style="border: none;"></iframe>
+            </div>
+            <div id="Operational_ManagementContent" class="content-section" style="display: none; height: 100%;">
+              <!-- 嵌入 device.html 的 iframe -->
+              <iframe id="Operational_ManagementIframe" src="/Operational_Management.html" width="100%" height="100%" frameborder="0" style="border: none;"></iframe>
+            </div>
+            <div id="Base_Configuration" class="content-section" style="display: none; height: 100%;">
+              <!-- 嵌入 task.html 的 iframe -->
+              <iframe id="Base_ConfigurationIframe" src="/Base_Configuration.html" width="100%" height="100%" frameborder="0" style="border: none;"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // 监听来自iframe的消息
+    window.addEventListener('message', function(event) {
+      // 检查消息类型
+      if (event.data && event.data.type === 'refreshTasks') {
+        // 尝试刷新任务iframe中的任务列表
+        const taskIframe = document.getElementById('taskAddIframe');
+        if (taskIframe && taskIframe.contentWindow) {
+          try {
+            taskIframe.contentWindow.postMessage({type: 'refreshTasks'}, '*');
+          } catch (e) {
+            console.log('无法刷新任务列表:', e);
+          }
+        }
+      }
+      // 处理退出全屏消息
+      else if (event.data && event.data.type === 'exitFullscreen') {
+        exitFullscreen();
+      }
+    });
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', function() {
+      switchToHomePage();
+      loadProjects(); // 加载项目列表
+    });
+
+    // 从服务器加载项目列表并填充下拉框
+    function loadProjects() {
+      fetch('/api/projects')
+        .then(response => response.json())
+        .then(data => {
+          const projectSelect = document.getElementById('projectSelect');
+          
+          if (data.success && data.data && data.data.length > 0) {
+            // 清空现有选项
+            projectSelect.innerHTML = '<option value="">请选择项目区域</option>';
+            
+            // 添加项目选项
+            data.data.forEach(project => {
+              if (project.longitude && project.latitude) {
+                const option = document.createElement('option');
+                option.value = project.id;
+                option.textContent = project.project_name;
+                option.dataset.longitude = project.longitude;
+                option.dataset.latitude = project.latitude;
+                projectSelect.appendChild(option);
+              }
+            });
+          } else {
+            projectSelect.innerHTML = '<option value="">无可用项目</option>';
+          }
+        })
+        .catch(error => {
+          console.error('加载项目列表失败:', error);
+          document.getElementById('projectSelect').innerHTML = '<option value="">加载失败</option>';
+        });
+    }
+
+    // 切换项目区域
+    function switchProjectArea() {
+      const projectSelect = document.getElementById('projectSelect');
+      const selectedOption = projectSelect.options[projectSelect.selectedIndex];
+      
+      // 获取iframe元素
+      const iframe = document.getElementById('indexIframe');
+      if (iframe && iframe.contentWindow && selectedOption && selectedOption.value) {
+        try {
+          // 从选中项获取坐标数据
+          const longitude = parseFloat(selectedOption.dataset.longitude);
+          const latitude = parseFloat(selectedOption.dataset.latitude);
+          
+          if (!isNaN(longitude) && !isNaN(latitude)) {
+            const coords = {
+              longitude: longitude,
+              latitude: latitude,
+              height: 25000
+            };
+            
+            // 通过postMessage向iframe发送消息
+            iframe.contentWindow.postMessage({
+              type: 'switchArea',
+              coordinates: coords,
+              areaName: selectedOption.textContent
+            }, '*');
+            
+            console.log(`已发送切换到${selectedOption.textContent}的指令`);
+          } else {
+            console.warn('项目坐标数据无效');
+          }
+        } catch (error) {
+          console.error('切换区域时出错:', error);
+        }
+      }
+    }
+
+    // 切换到首页（全屏显示）
+    function switchToHomePage() {
+      showContent('indexContent');
+    }
+    
+    // 切换到基础数据
+    function switchToBasicData() {
+      showContent('Base_Configuration');
+      // 通知基础数据iframe默认加载项目页面
+      setTimeout(() => {
+        const baseConfigIframe = document.getElementById('Base_ConfigurationIframe');
+        if (baseConfigIframe && baseConfigIframe.contentWindow) {
+          baseConfigIframe.contentWindow.postMessage({type: 'loadProjectPage'}, '*');
+        }
+      }, 100);
+    }
+    
+    // 切换到运营管理
+    function switchToOperationManagement() {
+      showContent('Operational_ManagementContent');
+      // 通知运营管理iframe默认加载计划管理并展开侧栏
+      setTimeout(() => {
+        const operationalManagementIframe = document.getElementById('Operational_ManagementIframe');
+        if (operationalManagementIframe && operationalManagementIframe.contentWindow) {
+          operationalManagementIframe.contentWindow.postMessage({type: 'loadPlanManagement'}, '*');
+        }
+      }, 100);
+    }
+
+    // 显示指定内容部分
+    function showContent(contentId) {
+      // 隐藏所有内容区域
+      const sections = document.querySelectorAll('.content-section');
+      sections.forEach(section => section.style.display = 'none');
+      
+      // 移除所有导航链接的激活状态
+      const navLinks = document.querySelectorAll('.nav-link');
+      navLinks.forEach(link => link.classList.remove('active'));
+
+      // 显示指定的内容区域
+      const targetSection = document.getElementById(contentId);
+      if (targetSection) {
+        targetSection.style.display = 'block';
+      }
+      
+      // 根据内容区域激活对应的导航链接
+      updateNavActiveState(contentId);
+    }
+    
+    // 更新导航链接激活状态
+    function updateNavActiveState(contentId) {
+      // 移除所有导航链接的激活状态
+      const navLinks = document.querySelectorAll('.nav-link');
+      navLinks.forEach(link => link.classList.remove('active'));
+      
+      // 根据当前内容区激活对应导航链接
+      switch(contentId) {
+        case 'indexContent':
+          document.querySelector('a[onclick="switchToHomePage(); return false;"]').classList.add('active');
+          break;
+        case 'Base_Configuration':
+          document.querySelector('a[onclick="switchToBasicData(); return false;"]').classList.add('active');
+          break;
+        case 'Operational_ManagementContent':
+          document.querySelector('a[onclick="switchToOperationManagement(); return false;"]').classList.add('active');
+          break;
+      }
+    }
+  </script>
+</body>
+</html>

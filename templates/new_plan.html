@@ -1,0 +1,2942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="Cesium/Widgets/widgets.css" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Microsoft YaHei', sans-serif;
+      background-color: white;
+      color: #000000;
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .main-container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #334155;
+      margin-bottom: 20px;
+    }
+
+    .system-name {
+      font-size: 24px;
+      font-weight: bold;
+      color: #165DFF;
+    }
+
+    .btn-primary {
+      background-color: #165DFF;
+      border-color: #165DFF;
+      font-size: 14px;
+      padding: 8px 16px;
+    }
+
+    .btn-primary:hover {
+      background-color: #0d4de0;
+      border-color: #0d4de0;
+    }
+
+    .btn-secondary {
+      background-color: #334155;
+      border-color: #334155;
+      font-size: 14px;
+      padding: 8px 16px;
+    }
+
+    .btn-secondary:hover {
+      background-color: #2c374d;
+      border-color: #2c374d;
+    }
+
+    .btn-info {
+      background-color: #17a2b8;
+      border-color: #17a2b8;
+      font-size: 14px;
+      padding: 8px 16px;
+    }
+
+    .btn-info:hover {
+      background-color: #138496;
+      border-color: #117a8b;
+    }
+
+    .btn-danger {
+      background-color: #dc3545;
+      border-color: #dc3545;
+      font-size: 14px;
+      padding: 8px 16px;
+    }
+
+    .btn-danger:hover {
+      background-color: #bd2130;
+      border-color: #bd2130;
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 4px 8px;
+    }
+
+    .table-container {
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+
+    .table {
+      margin: 0;
+      border-collapse: collapse;
+    }
+
+    .table th {
+      background-color: #f8f9fa;
+      color: #94A3B8;
+      padding: 12px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .table td {
+      padding: 12px;
+      border-bottom: 1px solid #334155;
+      color: #000000;
+      font-size: 14px;
+    }
+
+    .table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .table tr:hover {
+      background-color: #334155;
+    }
+
+    #taskDetailModal .table {
+      color: #000000;
+    }
+
+    #taskDetailModal .table td:first-child {
+      font-weight: bold;
+      width: 30%;
+      background-color: #f8f9fa;
+    }
+
+    .status-badge {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    .status-success {
+      background-color: rgba(34, 197, 94, 0.2);
+      color: #22C55E;
+    }
+
+    .status-pending {
+      background-color: rgba(251, 191, 36, 0.2);
+      color: #FBBF24;
+    }
+
+    .status-finished {
+      background-color: rgba(59, 130, 246, 0.2);
+      color: #3B82F6;
+    }
+
+    .status-failed {
+      background-color: rgba(239, 68, 68, 0.2);
+      color: #EF4444;
+    }
+
+    .modal-content {
+      background-color: white;
+      color: #000000;
+      font-size: 14px;
+    }
+
+    .modal-header,
+    .modal-footer {
+      border-color: #334155;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 4px 8px;
+    }
+
+    .form-label {
+      color: #94A3B8;
+      font-size: 14px;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .form-control,
+    .form-select {
+      background-color: white;
+      border: 1px solid #475569;
+      color: #000000;
+      font-size: 14px;
+      padding: 8px 12px;
+      border-radius: 4px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      background-color: white;
+      border-color: #165DFF;
+      color: #000000;
+      box-shadow: 0 0 0 0.25rem rgba(22, 93, 255, 0.25);
+    }
+
+    .form-control::placeholder {
+      color: #94A3B8;
+    }
+
+    .form-check-input {
+      background-color: white;
+      border: 1px solid #475569;
+    }
+
+    .btn-action {
+      background-color: transparent;
+      border: none;
+      color: #165DFF;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    
+    .btn-action:hover {
+      background-color: #f0f0f0;
+    }
+    
+    .action-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    
+    .action-dropdown-content {
+      display: none;
+      position: absolute;
+      background-color: #f9f9f9;
+      min-width: 120px;
+      box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+      z-index: 1;
+      right: 0;
+      border-radius: 4px;
+    }
+    
+    .action-dropdown-content a {
+      color: black;
+      padding: 8px 12px;
+      text-decoration: none;
+      display: block;
+      font-size: 14px;
+    }
+    
+    .action-dropdown-content a:hover {
+      background-color: #f1f1f1;
+    }
+    
+    .action-dropdown:hover .action-dropdown-content {
+      display: block;
+    }
+
+    .form-check-input:checked {
+      background-color: #165DFF;
+      border-color: #165DFF;
+    }
+
+    .form-check-label {
+      font-size: 14px;
+      color: #000000;
+    }
+
+    #mapContainer {
+      width: 100%;
+      height: 800px;
+      background-color: #000;
+      border: 1px solid #475569;
+      border-radius: 4px;
+    }
+
+    #polygonData {
+      background-color: white;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 10px;
+      margin-top: 10px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 12px;
+      color: #000000;
+    }
+
+    #detailPolygonData {
+      background-color: white;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      padding: 10px;
+      margin-top: 10px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 12px;
+      color: #000000;
+    }
+
+    #detailMapContainer .cesium-viewer {
+      height: 400px;
+    }
+
+    h6 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #000000;
+      margin-bottom: 10px;
+      background-color: #f8f9fa;
+      padding: 5px;
+      border-radius: 4px;
+    }
+
+    .text-danger {
+      color: #EF4444;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+
+    /* 新增计划表单样式 */
+    #addTaskForm {
+      background-color: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    #addTaskForm.show {
+      display: block;
+    }
+
+    .form-section {
+      margin-bottom: 20px;
+    }
+
+    .form-section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #000000;
+      margin-bottom: 15px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #334155;
+    }
+
+    /* 搜索区域美化 */
+    .search-section {
+      background-color: white;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    /* 按钮组样式优化 */
+    .btn-group .btn {
+      border-radius: 0;
+    }
+
+    .btn-group .btn:first-child {
+      border-radius: 4px 0 0 4px;
+    }
+
+    .btn-group .btn:last-child {
+      border-radius: 0 4px 4px 0;
+    }
+    .navbar-project {
+      font-family: 'Microsoft YaHei', Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: #000000;
+      text-decoration: none;
+      padding-right: 8px;
+      transition: color 0.3s ease;
+    }
+    
+    .navbar-project:hover {
+      color: #ff6600;
+    }
+    
+    #projectSelect {
+      background-color: #343a40;
+      color: #ffffff;
+      border: 1px solid #6c757d;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-family: 'Microsoft YaHei', Arial, sans-serif;
+      font-size: 14px;
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 1200px) {
+      .main-container {
+        padding: 15px;
+      }
+      
+      #mapContainer {
+        height: 600px;
+      }
+    }
+    
+    @media (max-width: 992px) {
+      .main-container {
+        padding: 10px;
+      }
+      
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .system-name {
+        font-size: 20px;
+        margin-bottom: 10px;
+      }
+      
+      #mapContainer {
+        height: 500px;
+      }
+      
+      .form-section-title {
+        font-size: 15px;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      body {
+        font-size: 13px;
+      }
+      
+      .main-container {
+        padding: 8px;
+      }
+      
+      .header {
+        padding: 8px 0;
+      }
+      
+      .system-name {
+        font-size: 18px;
+      }
+      
+      .btn-primary, .btn-secondary, .btn-info, .btn-danger {
+        font-size: 13px;
+        padding: 6px 12px;
+      }
+      
+      .btn-sm {
+        font-size: 11px;
+        padding: 3px 6px;
+      }
+      
+      .table th, .table td {
+        padding: 8px;
+        font-size: 13px;
+      }
+      
+      .form-label, .form-control, .form-select, .form-check-label {
+        font-size: 13px;
+      }
+      
+      #mapContainer {
+        height: 400px;
+      }
+      
+      .modal-title {
+        font-size: 16px;
+      }
+      
+      h6 {
+        font-size: 13px;
+      }
+      
+      #detailMapContainer .cesium-viewer {
+        height: 300px;
+      }
+    }
+    
+    @media (max-width: 576px) {
+      body {
+        font-size: 12px;
+      }
+      
+      .main-container {
+        padding: 5px;
+      }
+      
+      .header {
+        padding: 5px 0;
+        margin-bottom: 10px;
+      }
+      
+      .system-name {
+        font-size: 16px;
+      }
+      
+      .btn-primary, .btn-secondary, .btn-info, .btn-danger {
+        font-size: 12px;
+        padding: 5px 10px;
+      }
+      
+      .btn-sm {
+        font-size: 10px;
+        padding: 2px 4px;
+      }
+      
+      .table th, .table td {
+        padding: 6px;
+        font-size: 12px;
+      }
+      
+      .form-label, .form-control, .form-select, .form-check-label {
+        font-size: 12px;
+      }
+      
+      .form-section-title {
+        font-size: 14px;
+        margin-bottom: 10px;
+      }
+      
+      #mapContainer {
+        height: 300px;
+      }
+      
+      .modal-title {
+        font-size: 15px;
+      }
+      
+      h6 {
+        font-size: 12px;
+      }
+      
+      #detailMapContainer .cesium-viewer {
+        height: 250px;
+      }
+      
+      .search-section .col-md-2 {
+        margin-bottom: 10px;
+      }
+    }
+    
+    .sort-icons {
+      display: inline-block;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+    
+    .sort-icons .fa-sort-up,
+    .sort-icons .fa-sort-down {
+      display: block;
+      line-height: 0.7;
+      color: #94A3B8;
+    }
+    
+    .sort-icons .fa-sort-up:hover,
+    .sort-icons .fa-sort-down:hover {
+      color: #165DFF;
+    }
+    
+    /* 修复表格首行和末行操作按钮显示不全的问题 */
+    .table-container {
+      padding-top: 30px;
+      padding-bottom: 100px;
+      overflow: visible;
+    }
+    
+    /* 确保操作下拉菜单不会被截断 */
+    .action-dropdown-content {
+      bottom: 100%;
+      top: auto;
+    }
+    
+    /* 首行特殊处理，使用 JavaScript 动态调整 */
+    .action-dropdown.first-row .action-dropdown-content {
+      bottom: auto;
+      top: 100%;
+    }
+    
+    .action-dropdown:hover .action-dropdown-content {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="main-container">
+    <!-- 新增任务表单 -->
+    <div id="addTaskForm">
+      <div class="form-section">
+        <h5 class="form-section-title d-inline-block me-3">新增施工计划</h5>
+        <button class="btn btn-primary float-end" onclick="hideAddTaskForm()">关闭</button>
+
+        <form id="addTaskFormElement">
+          <input type="hidden" id="addTaskId">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="planName" class="form-label">计划名称 <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="planName" required>
+            </div>
+            <div class="col-md-6">
+              <label for="planType" class="form-label">计划类型</label>
+              <select class="form-select" id="planType">
+                <option value="施工计划">施工计划</option>
+                <option value="维护计划">维护计划</option>
+                <option value="检查计划">检查计划</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="areaName" class="form-label">区域名称</label>
+              <select class="form-select" id="areaName">
+                <option value="区域一">区域一</option>
+                <option value="区域二">区域二</option>
+                <option value="区域三">区域三</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-12">
+              <label class="form-label">区域地图</label>
+              <div class="d-flex justify-content-end mb-2">
+                  <div class="region-selector">
+                      <a class="navbar-project" href="#">项目区域</a>
+                      <select class="dropdown-toggle" id="projectSelect" onchange="switchProjectArea()">
+                        <option value="">加载中...</option>
+                      </select>
+                      <input type="hidden" id="projectId" name="projectId">
+                  </div>
+                <button type="button" class="btn btn-sm btn-secondary me-1" id="startLabelingBtn" onclick="sendMessageToMap('startLabeling')">
+                  <i class="fas fa-crop"></i> 开始绘制
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary me-1" id="generatePolygonBtn" onclick="sendMessageToMap('generatePolygon')">
+                  <i class="fas fa-square-o"></i> 生成区域
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" id="savePolygonBtn" onclick="sendMessageToMap('savePolygon')">
+                  <i class="fas fa-save"></i> 保存
+                </button>
+              </div>
+              <div id="mapContainer">
+                <iframe id="mapFrame" src="/map.html" width="100%" height="100%" frameborder="0" style="border: none; overflow: hidden;" allowfullscreen></iframe>
+              </div>
+
+              <div class="mt-3">
+                <h6>区域坐标</h6>
+                <div id="polygonData">暂无数据</div>
+                <input type="hidden" id="polygonCoordinates" name="polygonCoordinates">
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="statisticalCycle" class="form-label">统计周期</label>
+              <select class="form-select" id="statisticalCycle">
+                <option value="天">天</option>
+                <option value="周">周</option>
+                <option value="月">月</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="executionDevice" class="form-label">执行设备</label>
+              <select class="form-select" id="executionDevice">
+              </select>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="startTime" class="form-label">开始时间</label>
+              <input type="datetime-local" class="form-control" id="startTime">
+            </div>
+            <div class="col-md-6">
+              <label for="endTime" class="form-label">结束时间</label>
+              <input type="datetime-local" class="form-control" id="endTime">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">任务类型</label>
+            <div class="row">
+              <div class="col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="打桩" id="taskType1">
+                  <label class="form-check-label" for="taskType1">打桩</label>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="支架" id="taskType2">
+                  <label class="form-check-label" for="taskType2">支架</label>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="光伏" id="taskType3">
+                  <label class="form-check-label" for="taskType3">光伏</label>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" value="道路统计" id="taskType4">
+                  <label class="form-check-label" for="taskType4">道路统计</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="taskStatus" class="form-label">任务状态</label>
+            <select class="form-select" id="taskStatus" disabled>
+              <option value="待执行">待执行</option>
+            </select>
+            <div class="form-text">新增计划状态默认为"待执行"，无法更改</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="remarks" class="form-label">备注</label>
+            <textarea class="form-control" id="remarks" rows="1"></textarea>
+          </div>
+
+          <div class="d-flex justify-content-end">
+            <button type="button" class="btn btn-secondary me-2" onclick="hideAddTaskForm()">取消</button>
+            <button type="submit" class="btn btn-primary">确定</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 搜索区域 -->
+    <div class="search-section">
+      <div class="row">
+        <div class="col-md-2">
+          <input type="text" class="form-control" id="searchDevice" placeholder="按执行设备搜索">
+        </div>
+        <div class="col-md-2">
+          <input type="text" class="form-control" id="searchTaskType" placeholder="按任务类型搜索">
+        </div>
+        <div class="col-md-2">
+          <input type="datetime-local" class="form-control" id="searchStartTime" placeholder="开始时间">
+        </div>
+        <div class="col-md-2">
+          <input type="datetime-local" class="form-control" id="searchEndTime" placeholder="结束时间">
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-primary me-1" onclick="searchTasks()">搜索</button>
+          <button class="btn btn-secondary me-1" onclick="clearSearch()">清空</button>
+
+        </div>
+      </div>
+    </div>
+    <div class="loading" id="loadingIndicator">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">加载中...</span>
+      </div>
+      <p class="mt-2">正在加载任务列表...</p>
+    </div>
+
+    <div class="table-container">
+      <!-- 任务状态标签页 -->
+      <div class="mb-3">
+        <ul class="nav nav-tabs" id="taskTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="add-task-tab" type="button" role="tab" onclick="showAddTaskForm()">新增计划</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="all-tab" type="button" role="tab" onclick="filterTasks('all')">全部</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="pending-tab" type="button" role="tab" onclick="filterTasks('待执行')">待执行</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="in-progress-tab" type="button" role="tab" onclick="filterTasks('进行中')">进行中</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="completed-tab" type="button" role="tab" onclick="filterTasks('已完成')">已完成</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="failed-tab" type="button" role="tab" onclick="filterTasks('失败')">失败</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" onclick="loadTasks()">
+              <i class="fas fa-sync-alt"></i> 刷新
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link text-danger" id="delete-tab" type="button" role="tab" onclick="batchDeleteTasks()">批量删除</button>
+          </li>
+        </ul>
+      </div>
+      <table class="table" id="taskTable">
+        <thead>
+          <tr>
+            <th>
+              <input type="checkbox" class="form-check-input" id="selectAllCheckbox" onchange="selectAllTasks(this.checked)">
+            </th>
+
+            <th>计划名称</th>
+            <th>计划类型</th>
+            <th>所属项目</th>
+            <th>执行设备</th>
+            <th>
+              开始时间
+              <span class="sort-icons">
+                <i class="fas fa-sort-up" style="cursor: pointer;" onclick="sortTasks('start_time', 'asc')"></i>
+                <i class="fas fa-sort-down" style="cursor: pointer;" onclick="sortTasks('start_time', 'desc')"></i>
+              </span>
+            </th>
+            <th>
+              结束时间
+              <span class="sort-icons">
+                <i class="fas fa-sort-up" style="cursor: pointer;" onclick="sortTasks('end_time', 'asc')"></i>
+                <i class="fas fa-sort-down" style="cursor: pointer;" onclick="sortTasks('end_time', 'desc')"></i>
+              </span>
+            </th>
+            <th>任务类型</th>
+            <th>状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="taskTableBody">
+        </tbody>
+      </table>
+      <!-- 分页控件 -->
+      <div id="paginationContainer" class="mt-3"></div>
+    </div>
+  </div>
+
+  <!-- 任务详情弹窗 -->
+  <div class="modal fade" id="taskDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">计划详情</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h6>基本信息</h6>
+              <table class="table">
+                <tr>
+                  <td>计划名称:</td>
+                  <td id="detailPlanName"></td>
+                </tr>
+                <tr>
+                  <td>计划类型:</td>
+                  <td id="detailPlanType"></td>
+                </tr>
+                <tr>
+                  <td>区域名称:</td>
+                  <td id="detailAreaName"></td>
+                </tr>
+                <tr>
+                  <td>所属项目:</td>
+                  <td id="detailProjectName"></td>
+                </tr>
+                <tr>
+                  <td>执行设备:</td>
+                  <td id="detailExecutionDevice"></td>
+                </tr>
+                <tr>
+                  <td>开始时间:</td>
+                  <td id="detailStartTime"></td>
+                </tr>
+                <tr>
+                  <td>结束时间:</td>
+                  <td id="detailEndTime"></td>
+                </tr>
+                <tr>
+                  <td>统计周期:</td>
+                  <td id="detailStatisticPeriod"></td>
+                </tr>
+                <tr>
+                  <td>状态:</td>
+                  <td id="detailStatus"></td>
+                </tr>
+              </table>
+            </div>
+            <div class="col-md-6">
+              <h6>任务类型</h6>
+              <div id="detailTaskTypes"></div>
+
+              <h6 class="mt-3">备注</h6>
+              <p id="detailRemark"></p>
+
+              <h6 class="mt-3">区域坐标</h6>
+              <div id="detailPolygonData">暂无数据</div>
+            </div>
+          </div>
+
+          <!-- 地图展示区域 -->
+          <div class="row mt-3">
+            <div class="col-12">
+              <h6>区域地图</h6>
+              <div id="detailMapContainer" style="width: 100%; height: 400px; border: 1px solid #475569; border-radius: 4px; overflow: hidden;">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="Cesium/Cesium.js"></script>
+  <script>
+    // 当前操作模式（add 或 edit）
+    let currentMode = 'add';
+    // 当前编辑的任务ID
+    let currentTaskId = null;
+    // 当前过滤状态
+    let currentFilter = 'all';
+    // 所有任务数据
+    let allTasks = [];
+    // 当前排序字段和顺序
+    let currentSort = { field: 'start_time', order: 'desc' };
+
+    // 显示添加任务表单（在主页面中显示，而非弹窗）
+    function showAddTaskForm() {
+      currentMode = 'add';
+      currentTaskId = null;
+
+      // 显示任务列表
+      const tableContainer = document.querySelector('.table-container');
+      const searchSection = document.querySelector('.search-section');
+      
+      if (tableContainer) tableContainer.style.display = 'none';
+      if (searchSection) searchSection.style.display = 'none';
+
+      // 显示添加任务表单（复用）
+      document.getElementById('addTaskForm').classList.add('show');
+
+      // 清空表单数据
+      document.getElementById('addTaskFormElement').reset();
+      document.getElementById('addTaskId').value = '';
+      document.getElementById('polygonData').innerHTML = '暂无数据';
+      document.getElementById('polygonCoordinates').value = '';
+      
+      // 重置任务类型复选框
+      document.getElementById('taskType1').checked = false;
+      document.getElementById('taskType2').checked = false;
+      document.getElementById('taskType3').checked = false;
+      document.getElementById('taskType4').checked = false;
+      
+      // 设置默认状态为待执行
+      document.getElementById('taskStatus').value = '待执行';
+      
+      // 禁用地图相关按钮
+      document.getElementById('startLabelingBtn').disabled = false;
+      document.getElementById('generatePolygonBtn').disabled = true;
+      document.getElementById('savePolygonBtn').disabled = true;
+
+      // 清除地图上的区域数据
+      const mapFrame = document.getElementById('mapFrame');
+      if (mapFrame && mapFrame.contentWindow) {
+        mapFrame.contentWindow.postMessage({
+          action: 'clearPolygon'
+        }, '*');
+      }
+
+      // 加载设备列表
+      loadDevices();
+      loadProjects();
+
+      console.log('显示添加任务表单');
+    }
+    
+    function loadProjects() {
+      fetch('/api/projects')
+        .then(response => response.json())
+        .then(data => {
+          const projectSelect = document.getElementById('projectSelect');
+          
+          // 检查数据格式是否符合预期
+          if (data && data.success && data.data && Array.isArray(data.data) && data.data.length > 0) {
+            // 清空现有选项
+            projectSelect.innerHTML = '<option value="">请选择项目区域</option>';
+            
+            // 添加项目选项
+            data.data.forEach(project => {
+              // 检查项目是否有坐标信息
+              if (project.longitude && project.latitude) {
+                const option = document.createElement('option');
+                option.value = project.id;
+                option.textContent = project.project_name;
+                option.dataset.longitude = project.longitude;
+                option.dataset.latitude = project.latitude;
+                option.dataset.projectName = project.project_name;
+                option.dataset.projectId = project.project_id;  // 添加 project_id 数据
+                projectSelect.appendChild(option);
+              }
+            });
+          } else {
+            projectSelect.innerHTML = '<option value="">无可用项目</option>';
+          }
+        })
+        .catch(error => {
+          console.error('加载项目列表失败:', error);
+          const projectSelect = document.getElementById('projectSelect');
+          projectSelect.innerHTML = '<option value="">加载失败</option>';
+        });
+    }
+    function switchProjectArea() {
+      const projectSelect = document.getElementById('projectSelect');
+      const selectedOption = projectSelect.options[projectSelect.selectedIndex];
+      
+      // 获取iframe元素
+      const iframe = document.getElementById('mapFrame');
+      console.log('iframe元素:', iframe);
+      console.log('iframe是否已加载:', iframe && iframe.contentWindow);
+      console.log('选中选项:', selectedOption);
+      
+      if (iframe && iframe.contentWindow && selectedOption && selectedOption.value) {
+        try {
+          // 从选中项获取坐标数据
+          const longitude = parseFloat(selectedOption.dataset.longitude);
+          const latitude = parseFloat(selectedOption.dataset.latitude);
+          
+          console.log('获取到的坐标:', longitude, latitude);
+          
+          if (!isNaN(longitude) && !isNaN(latitude)) {
+            const coords = {
+              longitude: longitude,
+              latitude: latitude,
+              height: 25000
+            };
+            
+            // 通过postMessage向iframe发送消息
+            iframe.contentWindow.postMessage({
+              type: 'switchArea',
+              coordinates: coords,
+              areaName: selectedOption.textContent
+            }, '*');
+            
+            console.log(`已发送切换到${selectedOption.textContent}的指令`);
+          } else {
+            console.warn('项目坐标数据无效');
+          }
+          
+          // 根据项目名称筛选设备
+          const projectName = selectedOption.dataset.projectName;
+          filterDevicesByProject(projectName);
+          
+          // 保存 project_id 到隐藏字段
+          const projectId = selectedOption.dataset.projectId || '';
+          document.getElementById('projectId').value = projectId;
+          console.log('设置projectId为:', projectId);
+        } catch (error) {
+          console.error('切换区域时出错:', error);
+        }
+      } else {
+        console.log('切换区域条件不满足');
+        if (!iframe) console.log('iframe元素不存在');
+        if (!iframe.contentWindow) console.log('iframe.contentWindow不存在');
+        if (!selectedOption) console.log('未选择选项');
+        if (selectedOption && !selectedOption.value) console.log('选中选项没有值');
+        
+        // 清空 project_id
+        document.getElementById('projectId').value = '';
+        console.log('清空projectId');
+      }
+    }
+    // 隐藏添加任务表单
+    function hideAddTaskForm() {
+      // 隐藏添加任务表单
+      document.getElementById('addTaskForm').classList.remove('show');
+
+      // 显示任务列表
+      const tableContainer = document.querySelector('.table-container');
+      const searchSection = document.querySelector('.search-section');
+      
+      if (tableContainer) tableContainer.style.display = 'block';
+      if (searchSection) searchSection.style.display = 'block';
+
+      console.log('隐藏添加任务表单');
+    }
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('页面加载完成，开始初始化');
+      
+      // 初始化设备下拉框
+      loadDevices();
+      
+      // 加载项目列表
+      loadProjects();
+      
+      // 加载任务列表
+      loadTasks();
+      
+      // 隐藏新增任务表单（使用更安全的方法）
+      const addTaskForm = document.getElementById('addTaskForm');
+      if (addTaskForm) {
+        addTaskForm.classList.remove('show');
+      }
+      
+      // 确保任务列表区域显示
+      const tableContainer = document.querySelector('.table-container');
+      const searchSection = document.querySelector('.search-section');
+      if (tableContainer) tableContainer.style.display = 'block';
+      if (searchSection) searchSection.style.display = 'block';
+      
+      // 初始化搜索时间控件为当天
+      const today = new Date();
+      const todayStr = today.toISOString().slice(0, 16);
+      document.getElementById('searchStartTime').value = '';
+      document.getElementById('searchEndTime').value = '';
+      
+      // 添加按钮事件监听器
+      const searchButton = document.getElementById('searchButton');
+      if (searchButton) searchButton.addEventListener('click', searchTasks);
+      
+      const clearSearchButton = document.getElementById('clearSearchButton');
+      if (clearSearchButton) clearSearchButton.addEventListener('click', clearSearch);
+      
+      const addTaskButton = document.getElementById('addTaskButton');
+      if (addTaskButton) addTaskButton.addEventListener('click', showAddTaskForm);
+      
+      const batchStartTasksBtn = document.getElementById('batchStartTasksBtn');
+      if (batchStartTasksBtn) batchStartTasksBtn.addEventListener('click', batchStartTasks);
+      
+      const batchDeleteTasksBtn = document.getElementById('batchDeleteTasksBtn');
+      if (batchDeleteTasksBtn) batchDeleteTasksBtn.addEventListener('click', batchDeleteTasks);
+      
+      const batchCancelTasksBtn = document.getElementById('batchCancelTasksBtn');
+      if (batchCancelTasksBtn) batchCancelTasksBtn.addEventListener('click', batchCancelTasks);
+      
+      const closeAddTaskFormBtn = document.getElementById('closeAddTaskFormBtn');
+      if (closeAddTaskFormBtn) closeAddTaskFormBtn.addEventListener('click', hideAddTaskForm);
+      
+      // 初始化表单提交事件
+      const addTaskFormElement = document.getElementById('addTaskFormElement');
+      if (addTaskFormElement) {
+        addTaskFormElement.addEventListener('submit', function(e) {
+          e.preventDefault();
+          console.log('表单提交事件被触发');
+          saveTask();
+        });
+      }
+      
+      // 初始化时间验证
+      setupTimeValidation();
+      
+      // 初始化搜索时间验证
+      setupSearchTimeValidation();
+      
+      // 添加标签页事件监听器
+      const taskTabs = document.querySelectorAll('#taskTabs .nav-link');
+      if (taskTabs) {
+        taskTabs.forEach(tab => {
+          tab.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // 移除所有活动标签的活动类
+            document.querySelectorAll('#taskTabs .nav-link').forEach(link => {
+              link.classList.remove('active');
+            });
+            
+            // 为当前点击的标签添加活动类
+            this.classList.add('active');
+          });
+        });
+      }
+      
+      console.log('页面初始化完成');
+    });
+
+    // 从服务器加载任务列表
+    function loadTasks() {
+      // 显示加载指示器
+      document.getElementById('loadingIndicator').style.display = 'block';
+      document.getElementById('taskTableBody').innerHTML = '';
+
+      // 添加超时控制，避免长时间无响应
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超时
+
+      fetch('/api/plans', { signal: controller.signal })
+        .then(response => {
+          clearTimeout(timeoutId);
+          return response.json();
+        })
+        .then(data => {
+          // 隐藏加载指示器
+          document.getElementById('loadingIndicator').style.display = 'none';
+
+          if (data.success) {
+            allTasks = data.data;
+            filterTasks(currentFilter);
+          } else {
+            console.error('获取计划列表失败:', data.error);
+            document.getElementById('taskTableBody').innerHTML = '<tr><td colspan="10">加载计划列表失败</td></tr>';
+          }
+        })
+        .catch(error => {
+          clearTimeout(timeoutId);
+          // 隐藏加载指示器
+          document.getElementById('loadingIndicator').style.display = 'none';
+          
+          if (error.name === 'AbortError') {
+            console.error('获取计划列表超时');
+            document.getElementById('taskTableBody').innerHTML = '<tr><td colspan="9">加载计划列表超时</td></tr>';
+          } else {
+            console.error('获取计划列表出错:', error);
+            document.getElementById('taskTableBody').innerHTML = '<tr><td colspan="9">加载计划列表出错</td></tr>';
+          }
+        });
+    }
+
+    // 根据状态过滤任务
+    function filterTasks(status) {
+      currentFilter = status;
+
+      // 更新标签页样式
+      document.querySelectorAll('#taskTabs .nav-link').forEach(btn => {
+        btn.classList.remove('active');
+      });
+
+      // 根据状态设置活动标签
+      switch(status) {
+        case '待执行':
+          const pendingTab = document.getElementById('pending-tab');
+          if (pendingTab) pendingTab.classList.add('active');
+          break;
+        case '进行中':
+          const inProgressTab = document.getElementById('in-progress-tab');
+          if (inProgressTab) inProgressTab.classList.add('active');
+          break;
+        case '已完成':
+          const completedTab = document.getElementById('completed-tab');
+          if (completedTab) completedTab.classList.add('active');
+          break;
+        case '失败':
+          const failedTab = document.getElementById('failed-tab');
+          if (failedTab) failedTab.classList.add('active');
+          break;
+        default:
+          const allTab = document.getElementById('all-tab');
+          if (allTab) allTab.classList.add('active');
+      }
+
+      // 过滤任务
+      let filteredTasks = allTasks;
+      if (status !== 'all') {
+        filteredTasks = allTasks.filter(task => task.status === status);
+      }
+
+      // 应用搜索过滤
+      filteredTasks = applySearchFilter(filteredTasks);
+
+      // 渲染任务列表
+      renderTaskList(filteredTasks);
+    }
+
+    // 搜索任务
+    function searchTasks() {
+      filterTasks(currentFilter);
+    }
+
+    // 清空搜索
+    function clearSearch() {
+      document.getElementById('searchDevice').value = '';
+      document.getElementById('searchTaskType').value = '';
+      document.getElementById('searchStartTime').value = '';
+      document.getElementById('searchEndTime').value = '';
+      // 重置项目选择
+      document.getElementById('projectSelect').value = '';
+      document.getElementById('projectName').value = '';  // 清空 project_id
+      // 显示所有设备
+      filterDevicesByProject('');
+      filterTasks(currentFilter);
+    }
+
+    // 应用搜索过滤
+    function applySearchFilter(tasks) {
+      const deviceSearch = document.getElementById('searchDevice').value.toLowerCase();
+      const taskTypeSearch = document.getElementById('searchTaskType').value.toLowerCase();
+      const startTimeSearch = document.getElementById('searchStartTime').value;
+      const endTimeSearch = document.getElementById('searchEndTime').value;
+
+      return tasks.filter(task => {
+        // 按执行设备搜索
+        if (deviceSearch && !task.execution_device.toLowerCase().includes(deviceSearch)) {
+          return false;
+        }
+
+        // 按任务类型搜索
+        if (taskTypeSearch) {
+          let taskTypesText = '';
+          if (task.task_types) {
+            try {
+              const taskTypes = JSON.parse(task.task_types);
+              taskTypesText = taskTypes.join(', ').toLowerCase();
+            } catch (e) {
+              taskTypesText = task.task_types.toLowerCase();
+            }
+          }
+          if (!taskTypesText.includes(taskTypeSearch)) {
+            return false;
+          }
+        }
+
+        // 按开始时间搜索
+        if (startTimeSearch && task.start_time) {
+          // 将任务的开始时间转换为可比较的格式
+          const taskStartTime = new Date(task.start_time.replace(' ', 'T'));
+          const searchStartTime = new Date(startTimeSearch);
+          if (taskStartTime < searchStartTime) {
+            return false;
+          }
+        }
+
+        // 按结束时间搜索
+        if (endTimeSearch && task.end_time) {
+          // 将任务的结束时间转换为可比较的格式
+          const taskEndTime = new Date(task.end_time.replace(' ', 'T'));
+          const searchEndTime = new Date(endTimeSearch);
+          if (taskEndTime > searchEndTime) {
+            return false;
+          }
+        }
+
+        return true;
+      });
+    }
+
+    // 显示编辑任务表单
+    function showEditTaskForm(taskId) {
+      // 获取任务详情
+      // 添加超时控制，避免长时间无响应
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超时
+
+      fetch(`/api/plans/${taskId}`, { signal: controller.signal })
+        .then(response => {
+          clearTimeout(timeoutId);
+          return response.json();
+        })
+        .then(data => {
+          if (data.error) {
+            alert('获取计划详情失败: ' + data.error);
+            return;
+          }
+
+          const task = data.data || data; // 兼容不同API返回格式
+
+          // 隐藏任务列表
+          const tableContainer = document.querySelector('.table-container');
+          const searchSection = document.querySelector('.search-section');
+          const statusFilters = document.querySelector('.d-flex.flex-wrap');
+
+          if (tableContainer) tableContainer.style.display = 'none';
+          if (searchSection) searchSection.style.display = 'none';
+          if (statusFilters) statusFilters.style.display = 'none';
+
+          // 显示添加任务表单（复用）
+          document.getElementById('addTaskForm').classList.add('show');
+
+          // 填充表单数据
+          document.getElementById('addTaskId').value = task.id;
+          document.getElementById('planName').value = task.plan_name;
+          document.getElementById('planType').value = task.plan_type;
+          document.getElementById('areaName').value = task.area_name;
+          document.getElementById('statisticalCycle').value = task.statistic_period;
+          document.getElementById('startTime').value = task.start_time;
+          document.getElementById('endTime').value = task.end_time;
+          document.getElementById('remarks').value = task.remark || '';
+          document.getElementById('taskStatus').value = task.status || '待执行';
+
+          // 设置任务类型复选框
+          let taskTypes = [];
+          if (task.task_types) {
+            try {
+              // 先尝试解析JSON格式的数据
+              taskTypes = JSON.parse(task.task_types);
+            } catch (e) {
+              // 如果解析失败，说明是逗号分隔的字符串
+              if (typeof task.task_types === 'string') {
+                taskTypes = task.task_types.split(',').map(type => type.trim()).filter(type => type);
+              } else {
+                // 其他情况直接使用
+                taskTypes = Array.isArray(task.task_types) ? task.task_types : [task.task_types];
+              }
+            }
+          }
+          
+          // 确保 taskTypes 是数组后再进行处理
+          if (!Array.isArray(taskTypes)) {
+            // 如果不是数组，尝试转换为数组
+            if (typeof taskTypes === 'string') {
+              taskTypes = [taskTypes];
+              console.log('taskTypes 转换为数组成功');
+              console.log('taskTypes:', taskTypes);
+            } else {
+              taskTypes = [];
+            }
+          }
+          
+          // 特殊处理：如果数组中只有一个元素且包含逗号，需要再次拆分
+          if (taskTypes.length === 1 && typeof taskTypes[0] === 'string' && taskTypes[0].includes(',')) {
+            taskTypes = taskTypes[0].split(',').map(type => type.trim()).filter(type => type);
+          }
+          
+          // 任务类型英文到中文的映射
+          const taskTypeMapping = {
+            'pile': '打桩',
+            'carrier': '支架',
+            'module': '光伏',
+            'road': '道路统计'
+          };
+          
+          // 将任务类型转换为中文显示
+          const chineseTaskTypes = taskTypes.map(type => taskTypeMapping[type] || type);
+          
+          // 清空所有复选框
+          document.getElementById('taskType1').checked = false;
+          document.getElementById('taskType2').checked = false;
+          document.getElementById('taskType3').checked = false;
+          document.getElementById('taskType4').checked = false;
+          
+          // 根据获取到的任务类型设置复选框
+          chineseTaskTypes.forEach(type => {
+            switch (type) {
+              case '打桩':
+                document.getElementById('taskType1').checked = true;
+                break;
+              case '支架':
+                document.getElementById('taskType2').checked = true;
+                break;
+              case '光伏':
+                document.getElementById('taskType3').checked = true;
+                break;
+              case '道路统计':
+                document.getElementById('taskType4').checked = true;
+                break;
+            }
+          });
+
+          // 先加载项目列表并设置选中项
+          loadProjectsForEdit(task.project_id, task.project_name);
+          
+          // 显示区域数据
+          if (task.polygon_coordinates) {
+            let coordinates = [];
+            try {
+              // 确保正确解析 polygon_coordinates 字段
+              if (typeof task.polygon_coordinates === 'string') {
+                coordinates = JSON.parse(task.polygon_coordinates);
+              } else {
+                coordinates = task.polygon_coordinates;
+              }
+              
+              if (coordinates && coordinates.length > 0) {
+                document.getElementById('polygonData').innerHTML = '<pre>' + JSON.stringify(coordinates, null, 2) + '</pre>';
+                document.getElementById('polygonCoordinates').value = JSON.stringify(coordinates);
+
+                // 等待一段时间确保地图iframe已加载，然后显示区域
+                setTimeout(() => {
+                  const mapFrame = document.getElementById('mapFrame');
+                  if (mapFrame && mapFrame.contentWindow) {
+                    mapFrame.contentWindow.postMessage({
+                      action: 'loadPolygonForEdit',
+                      data: coordinates
+                    }, '*');
+                  } else {
+                    // 如果第一次没有成功，再试一次
+                    setTimeout(() => {
+                      const mapFrame = document.getElementById('mapFrame');
+                      if (mapFrame && mapFrame.contentWindow) {
+                        mapFrame.contentWindow.postMessage({
+                          action: 'loadPolygonForEdit',
+                          data: coordinates
+                        }, '*');
+                      }
+                    }, 2000);
+                  }
+                }, 2000);
+              } else {
+                document.getElementById('polygonData').innerHTML = '暂无数据';
+                document.getElementById('polygonCoordinates').value = '';
+              }
+            } catch (e) {
+              console.error('解析 polygon_coordinates 出错:', e);
+              document.getElementById('polygonData').innerHTML = '暂无数据';
+              document.getElementById('polygonCoordinates').value = '';
+            }
+          } else {
+            document.getElementById('polygonData').innerHTML = '暂无数据';
+            document.getElementById('polygonCoordinates').value = '';
+          }
+
+          // 启用按钮
+          document.getElementById('startLabelingBtn').disabled = false;
+          document.getElementById('generatePolygonBtn').disabled = false;
+          document.getElementById('savePolygonBtn').disabled = false;
+          
+          // 加载设备列表并设置选中值
+          loadDevicesForEdit(task.execution_device, function() {
+            // 设备加载完成后不需要额外操作
+          });
+
+          console.log('显示编辑任务表单');
+        })
+        .catch(error => {
+          console.error('获取计划详情出错:', error);
+          alert('获取计划详情时发生错误');
+        });
+    }
+    
+    // 批量删除任务
+    function batchDeleteTasks() {
+      if (selectedTaskIds.length === 0) {
+        alert('请先选择要删除的计划');
+        return;
+      }
+
+      if (!confirm(`确定要删除选中的 ${selectedTaskIds.length} 个计划吗？`)) {
+        return;
+      }
+
+      // 创建删除任务的Promise数组
+      const deletePromises = selectedTaskIds.map(taskId => {
+        // 添加超时控制，避免长时间无响应
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超时
+        
+        return fetch(`/api/plans/${taskId}`, { 
+          method: 'DELETE',
+          signal: controller.signal
+        })
+          .then(response => {
+            clearTimeout(timeoutId);
+            return response.json();
+          });
+      });
+
+      // 执行所有删除操作
+      Promise.all(deletePromises)
+        .then(results => {
+          const successCount = results.filter(result => result.success).length;
+          const failCount = results.length - successCount;
+          
+          if (failCount === 0) {
+            alert(`成功删除 ${successCount} 个计划！`);
+          } else {
+            alert(`删除完成：成功 ${successCount} 个，失败 ${failCount} 个`);
+          }
+          
+          // 清空选中列表
+          selectedTaskIds = [];
+          
+          // 重新加载任务列表
+          loadTasks();
+        })
+        .catch(error => {
+          console.error('批量删除计划出错:', error);
+          alert('批量删除计划时发生错误');
+        });
+    }
+    
+    // 为编辑表单加载项目列表并设置选中值
+    function loadProjectsForEdit(projectId, projectName) {
+      fetch('/api/projects')
+        .then(response => response.json())
+        .then(data => {
+          const projectSelect = document.getElementById('projectSelect');
+          
+          // 检查数据格式是否符合预期
+          if (data && data.success && data.data && Array.isArray(data.data) && data.data.length > 0) {
+            // 清空现有选项
+            projectSelect.innerHTML = '<option value="">请选择项目区域</option>';
+            
+            // 添加项目选项
+            let selectedProjectIndex = -1;
+            data.data.forEach((project, index) => {
+              // 检查项目是否有坐标信息
+              if (project.longitude && project.latitude) {
+                const option = document.createElement('option');
+                option.value = project.id;
+                option.textContent = project.project_name;
+                option.dataset.longitude = project.longitude;
+                option.dataset.latitude = project.latitude;
+                option.dataset.projectName = project.project_name;
+                option.dataset.projectId = project.project_id;
+                projectSelect.appendChild(option);
+                
+                // 查找匹配的项目
+                if (project.id == projectId || project.project_name === projectName) {
+                  selectedProjectIndex = index + 1; // +1 because of the default option
+                }
+              }
+            });
+            
+            // 设置选中值
+            if (selectedProjectIndex >= 0) {
+              projectSelect.selectedIndex = selectedProjectIndex;
+              // 触发change事件以更新相关字段
+              switchProjectArea();
+            } else {
+              // 如果没有匹配的项目，也要触发一次区域切换以确保设备列表正确加载
+              switchProjectArea();
+            }
+          } else {
+            projectSelect.innerHTML = '<option value="">无可用项目</option>';
+          }
+        })
+        .catch(error => {
+          console.error('加载项目列表失败:', error);
+          const projectSelect = document.getElementById('projectSelect');
+          projectSelect.innerHTML = '<option value="">加载失败</option>';
+        });
+    }
+
+    // 修改显示编辑任务模态框函数为使用主页面表单
+    function showEditTaskModal(taskId) {
+      showEditTaskForm(taskId);
+    }
+
+    // 从服务器加载设备列表
+    function loadDevices() {
+      const deviceSelect = document.getElementById('executionDevice');
+      deviceSelect.innerHTML = '<option value="">加载中...</option>';
+
+      // 添加超时控制，避免长时间无响应
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超时
+
+      fetch('/api/device_list', { signal: controller.signal })
+        .then(response => {
+          clearTimeout(timeoutId);
+          return response.json();
+        })
+        .then(data => {
+          if (data.success) {
+            // 保存所有设备数据
+            window.allDevices = data.data;
+            
+            // 清空选项
+            deviceSelect.innerHTML = '';
+
+            // 添加默认选项
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.textContent = '请选择执行设备';
+            deviceSelect.appendChild(defaultOption);
+
+            // 添加设备选项
+            data.data.forEach(device => {
+              const option = document.createElement('option');
+              // 使用 drone_id 作为值，如果不存在则使用 airport_id
+              option.value = device.drone_id || device.airport_id || '';
+              // 显示设备信息
+              option.textContent = `${device.pc_mac || '未知型号'} (${device.drone_id || device.airport_id || '未知ID'})`;
+              // 保存 pc_mac 和 project_name 到 dataset 以便后续使用
+              option.dataset.pcMac = device.pc_mac || '';
+              option.dataset.projectName = device.project_name || '';
+              deviceSelect.appendChild(option);
+            });
+          } else {
+            deviceSelect.innerHTML = '<option value="">加载设备失败</option>';
+            console.error('获取设备列表失败:', data.error);
+          }
+        })
+        .catch(error => {
+          clearTimeout(timeoutId);
+          deviceSelect.innerHTML = '<option value="">加载设备出错</option>';
+          
+          if (error.name === 'AbortError') {
+            console.error('获取设备列表超时');
+          } else {
+            console.error('获取设备列表出错:', error);
+          }
+        });
+    }
+
+    // 设置结束时间的最小值为开始时间
+    function setEndTimeMin() {
+      const startTimeInput = document.getElementById('startTime');
+      const endTimeInput = document.getElementById('endTime');
+      
+      if (startTimeInput.value) {
+        endTimeInput.min = startTimeInput.value;
+      } else {
+        endTimeInput.min = '';
+      }
+    }
+
+    // 设置开始时间的事件监听器
+    function setupTimeValidation() {
+      const startTimeInput = document.getElementById('startTime');
+      const endTimeInput = document.getElementById('endTime');
+      
+      startTimeInput.addEventListener('change', setEndTimeMin);
+      endTimeInput.addEventListener('change', function() {
+        if (startTimeInput.value && endTimeInput.value) {
+          const start = new Date(startTimeInput.value);
+          const end = new Date(endTimeInput.value);
+          
+          if (start >= end) {
+            alert('结束时间必须晚于开始时间');
+            endTimeInput.value = '';
+          }
+        }
+      });
+    }
+    
+    // 设置搜索结束时间的最小值为搜索开始时间
+    function setSearchEndTimeMin() {
+      const searchStartTimeInput = document.getElementById('searchStartTime');
+      const searchEndTimeInput = document.getElementById('searchEndTime');
+      
+      if (searchStartTimeInput.value) {
+        searchEndTimeInput.min = searchStartTimeInput.value;
+      } else {
+        searchEndTimeInput.min = '';
+      }
+    }
+
+    // 设置搜索时间的事件监听器
+    function setupSearchTimeValidation() {
+      const searchStartTimeInput = document.getElementById('searchStartTime');
+      const searchEndTimeInput = document.getElementById('searchEndTime');
+      
+      searchStartTimeInput.addEventListener('change', setSearchEndTimeMin);
+      searchEndTimeInput.addEventListener('change', function() {
+        if (searchStartTimeInput.value && searchEndTimeInput.value) {
+          const start = new Date(searchStartTimeInput.value);
+          const end = new Date(searchEndTimeInput.value);
+          
+          if (start >= end) {
+            alert('结束时间必须晚于开始时间');
+            searchEndTimeInput.value = '';
+          }
+        }
+      });
+    }
+
+    // 根据项目名称筛选设备
+    function filterDevicesByProject(projectName) {
+      const deviceSelect = document.getElementById('executionDevice');
+      deviceSelect.innerHTML = '';
+      
+      // 添加默认选项
+      const defaultOption = document.createElement('option');
+      defaultOption.value = '';
+      defaultOption.textContent = '请选择执行设备';
+      deviceSelect.appendChild(defaultOption);
+      
+      // 如果没有选择项目，则显示所有设备
+      if (!projectName) {
+        if (window.allDevices) {
+          window.allDevices.forEach(device => {
+            const option = document.createElement('option');
+            option.value = device.drone_id || device.airport_id || '';
+            option.textContent = `${device.pc_mac || '未知型号'} (${device.drone_id || device.airport_id || '未知ID'})`;
+            option.dataset.pcMac = device.pc_mac || '';
+            option.dataset.projectName = device.project_name || '';
+            deviceSelect.appendChild(option);
+          });
+        }
+        return;
+      }
+      
+      // 筛选符合项目名称的设备
+      if (window.allDevices) {
+        const filteredDevices = window.allDevices.filter(device => 
+          device.project_name === projectName
+        );
+        
+        filteredDevices.forEach(device => {
+          const option = document.createElement('option');
+          option.value = device.drone_id || device.airport_id || '';
+          option.textContent = `${device.pc_mac || '未知型号'} (${device.drone_id || device.airport_id || '未知ID'})`;
+          option.dataset.pcMac = device.pc_mac || '';
+          option.dataset.projectName = device.project_name || '';
+          deviceSelect.appendChild(option);
+        });
+      }
+    }
+
+    // 为编辑表单加载设备列表并设置选中值
+    function loadDevicesForEdit(selectedDeviceId, callback) {
+      const deviceSelect = document.getElementById('executionDevice');
+      deviceSelect.innerHTML = '<option value="">加载中...</option>';
+
+      // 添加超时控制，避免长时间无响应
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超时
+
+      fetch('/api/device_list', { signal: controller.signal })
+        .then(response => {
+          clearTimeout(timeoutId);
+          return response.json();
+        })
+        .then(data => {
+          if (data.success) {
+            // 保存所有设备数据
+            window.allDevices = data.data;
+            
+            // 清空选项
+            deviceSelect.innerHTML = '';
+
+            // 添加默认选项
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.textContent = '请选择执行设备';
+            deviceSelect.appendChild(defaultOption);
+
+            // 添加设备选项
+            data.data.forEach(device => {
+              const option = document.createElement('option');
+              // 使用 drone_id 作为值，如果不存在则使用 airport_id
+              option.value = device.drone_id || device.airport_id || '';
+              // 显示设备信息
+              option.textContent = `${device.pc_mac || '未知型号'} (${device.drone_id || device.airport_id || '未知ID'})`;
+              // 保存 pc_mac 和 project_name 到 dataset 以便后续使用
+              option.dataset.pcMac = device.pc_mac || '';
+              option.dataset.projectName = device.project_name || '';
+              deviceSelect.appendChild(option);
+            });
+
+            // 设置选中值（如果在URL参数中指定了设备ID）
+            if (selectedDeviceId) {
+              deviceSelect.value = selectedDeviceId;
+            }
+          } else {
+            deviceSelect.innerHTML = '<option value="">加载设备失败</option>';
+            console.error('获取设备列表失败:', data.error);
+          }
+
+          // 执行回调
+          if (callback && typeof callback === 'function') {
+            callback();
+          }
+        })
+        .catch(error => {
+          clearTimeout(timeoutId);
+          deviceSelect.innerHTML = '<option value="">加载设备出错</option>';
+          
+          if (error.name === 'AbortError') {
+            console.error('获取设备列表超时');
+          } else {
+            console.error('获取设备列表出错:', error);
+          }
+
+          // 即使出错也执行回调
+          if (callback && typeof callback === 'function') {
+            callback();
+          }
+        });
+    }
+
+    // 格式化日期时间用于datetime-local输入框
+    function formatDateTimeLocal(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const hours = String(date.getHours()).padStart(2, '0');
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+      return `${year}-${month}-${day}T${hours}:${minutes}`;
+    }
+
+    // 保存任务
+    function saveTask() {
+      console.log('开始执行保存任务函数');
+      
+      // 防止重复提交
+      const saveButton = document.querySelector('#addTaskFormElement button[type="submit"]');
+      if (saveButton) {
+        saveButton.disabled = true;
+        saveButton.textContent = '保存中...';
+      }
+      
+      // 获取表单数据
+      const taskId = document.getElementById('addTaskId').value;
+      const planName = document.getElementById('planName').value;
+      const planType = document.getElementById('planType').value;
+      const areaName = document.getElementById('areaName').value;
+      const statisticalCycle = document.getElementById('statisticalCycle').value;
+      const projectId = document.getElementById('projectId').value;  // 获取 project_id
+      console.log('从隐藏字段获取的projectId:', projectId);
+      const executionDeviceSelect = document.getElementById('executionDevice');
+      const executionDevice = executionDeviceSelect.value;
+      // 获取选中的设备的 pc_mac 信息
+      const selectedOption = executionDeviceSelect.options[executionDeviceSelect.selectedIndex];
+      const pcMac = selectedOption.dataset.pcMac || '';
+      
+      const startTime = document.getElementById('startTime').value;
+      const endTime = document.getElementById('endTime').value;
+      const remarks = document.getElementById('remarks').value;
+
+      // 获取选中的任务类型
+      const taskTypes = [];
+      if (document.getElementById('taskType1').checked) taskTypes.push('打桩');
+      if (document.getElementById('taskType2').checked) taskTypes.push('支架');
+      if (document.getElementById('taskType3').checked) taskTypes.push('光伏');
+      if (document.getElementById('taskType4').checked) taskTypes.push('道路统计');
+
+      // 获取区域坐标数据
+      const polygonCoordinates = document.getElementById('polygonCoordinates').value;
+
+      // 表单验证
+      if (!planName) {
+        alert('请输入计划名称');
+        enableSaveButton();
+        return;
+      }
+
+      if (taskTypes.length === 0) {
+        alert('请至少选择一个任务类型');
+        enableSaveButton();
+        return;
+      }
+
+      // 检查时间有效性
+      if (startTime && endTime) {
+        const start = new Date(startTime);
+        const end = new Date(endTime);
+        
+        if (start >= end) {
+          alert('结束时间必须晚于开始时间');
+          enableSaveButton();
+          return;
+        }
+      } else if (startTime || endTime) {
+        alert('请同时填写开始时间和结束时间');
+        enableSaveButton();
+        return;
+      }
+
+      // 检查是否绘制了区域
+      if (!polygonCoordinates) {
+        if (!confirm('未绘制区域，确定要保存吗？')) {
+          enableSaveButton();
+          return;
+        }
+      }
+
+      // 任务类型中英文映射
+      const taskTypeMapping = {
+        '打桩': 'pile',
+        '支架': 'carrier',
+        '光伏': 'module',
+        '道路统计': 'road'
+      };
+
+      // 将中文任务类型转换为英文
+      const englishTaskTypes = taskTypes.map(type => taskTypeMapping[type] || type);
+
+      // 构造请求数据
+      const requestData = {
+        plan_name: planName,
+        plan_type: planType,
+        area_name: areaName,
+        statistic_period: statisticalCycle,
+        project_id: projectId,  // 添加 project_id 信息
+        // 如果存在project_name，则也添加到请求数据中
+        project_name: (function() {
+          const projectSelect = document.getElementById('projectSelect');
+          if (projectSelect && projectSelect.options[projectSelect.selectedIndex]) {
+            const selectedOption = projectSelect.options[projectSelect.selectedIndex];
+            return selectedOption.dataset.projectName || selectedOption.textContent;
+          }
+          return '';
+        })(),
+        execution_device: executionDevice,
+        pc_mac: pcMac,  // 添加 pc_mac 信息
+        start_time: startTime,
+        end_time: endTime,
+        task_types: englishTaskTypes,
+        remark: remarks,
+        polygon_coordinates: polygonCoordinates ? JSON.parse(polygonCoordinates) : [],
+        status: '待执行' // 新增任务状态默认为待执行
+      };
+
+      console.log('准备发送的请求数据:', requestData);
+      
+      // 确定请求方法和URL
+      let method = 'POST';
+      let url = '/api/plans';
+      if (taskId) {
+        method = 'PUT';
+        url = `/api/plans/${taskId}`;
+      }
+
+      console.log('请求URL:', url);
+      console.log('请求方法:', method);
+      console.log('请求数据:', JSON.stringify(requestData));
+
+      // 发送请求
+      // 添加超时控制，避免长时间无响应
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10秒超时
+
+      fetch(url, {
+        method: method,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestData),
+        signal: controller.signal
+      })
+      .then(response => {
+        console.log('收到服务器响应:', response);
+        clearTimeout(timeoutId);
+        return response.json();
+      })
+      .then(data => {
+        console.log('服务器响应数据:', data);
+        if (!data.success) {
+          const errorMessage = data.error || data.message || '未知错误';
+          console.error('保存失败:', errorMessage);
+          alert('保存失败: ' + errorMessage);
+        } else {
+          console.log('保存成功:', data);
+          // 显示成功消息，告知用户任务已自动创建并会在适当时间下发
+          alert('计划保存成功！系统已根据统计周期自动拆分任务，任务将在到达执行时间时自动下发给算法端。');
+          
+          // 延迟隐藏表单并刷新任务列表，确保用户能看到提示
+          setTimeout(() => {
+            // 隐藏表单并刷新任务列表
+            hideAddTaskForm();
+            loadTasks();
+            
+            // 尝试通知任务页面刷新（如果在同一个系统中）
+            try {
+              // 通过postMessage向可能的父窗口或兄弟iframe发送刷新消息
+              window.parent.postMessage({type: 'refreshTasks'}, '*');
+              // 如果当前页面是在iframe中，也可以尝试直接调用父窗口的刷新函数
+              if (window.parent && window.parent.loadTasks) {
+                window.parent.loadTasks();
+              }
+            } catch (e) {
+              console.log('无法通知任务页面刷新:', e);
+            }
+          }, 100); // 延迟100毫秒确保alert提示被用户看到
+        }
+        
+        // 恢复保存按钮
+        enableSaveButton();
+      })
+      .catch(error => {
+        console.error('保存出错:', error);
+        alert('保存时发生错误: ' + error.message);
+        
+        // 恢复保存按钮
+        enableSaveButton();
+      });
+    }
+    
+    // 恢复保存按钮状态
+    function enableSaveButton() {
+      const saveButton = document.querySelector('#addTaskFormElement button[type="submit"]');
+      if (saveButton) {
+        saveButton.disabled = false;
+        saveButton.textContent = '确定';
+      }
+    }
+
+    // 删除任务
+    function deleteTask(taskId) {
+      if (!confirm('确定要删除这个计划吗？')) {
+        return;
+      }
+
+      // 添加超时控制，避免长时间无响应
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超时
+
+      fetch(`/api/plans/${taskId}`, {
+        method: 'DELETE',
+        signal: controller.signal
+      })
+      .then(response => {
+        clearTimeout(timeoutId);
+        return response.json();
+      })
+      .then(data => {
+        if (data.success) {
+          alert('计划删除成功！');
+          // 重新加载任务列表
+          loadTasks();
+        } else {
+          alert('计划删除失败: ' + data.error);
+        }
+      })
+      .catch(error => {
+        console.error('删除计划出错:', error);
+        alert('删除计划时发生错误');
+      });
+    }
+
+    // 批量删除任务
+    function batchDeleteTasks() {
+      if (selectedTaskIds.length === 0) {
+        alert('请先选择要删除的计划');
+        return;
+      }
+
+      if (!confirm(`确定要删除选中的 ${selectedTaskIds.length} 个计划吗？`)) {
+        return;
+      }
+
+      // 创建删除任务的Promise数组
+      const deletePromises = selectedTaskIds.map(taskId => {
+        // 添加超时控制，避免长时间无响应
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超时
+        
+        return fetch(`/api/plans/${taskId}`, { 
+          method: 'DELETE',
+          signal: controller.signal
+        })
+          .then(response => {
+            clearTimeout(timeoutId);
+            return response.json();
+          });
+      });
+
+      // 执行所有删除操作
+      Promise.all(deletePromises)
+        .then(results => {
+          const successCount = results.filter(result => result.success).length;
+          const failCount = results.length - successCount;
+          
+          if (failCount === 0) {
+            alert(`成功删除 ${successCount} 个计划！`);
+          } else {
+            alert(`删除完成：成功 ${successCount} 个，失败 ${failCount} 个`);
+          }
+          
+          // 清空选中列表
+          selectedTaskIds = [];
+          
+          // 重新加载任务列表
+          loadTasks();
+        })
+        .catch(error => {
+          console.error('批量删除计划出错:', error);
+          alert('批量删除计划时发生错误');
+        });
+    }
+
+    // 获取选中的任务类型
+    function getSelectedTaskTypes() {
+      const taskTypes = [];
+      if (document.getElementById('taskTypePile').checked) {
+        taskTypes.push('打桩统计');
+      }
+      if (document.getElementById('taskTypeSupport').checked) {
+        taskTypes.push('支架统计');
+      }
+      if (document.getElementById('taskTypePV').checked) {
+        taskTypes.push('光伏统计');
+      }
+      if (document.getElementById('taskTypeRoad').checked) {
+        taskTypes.push('道路统计');
+      }
+      return taskTypes;
+    }
+
+    // 存储选中的任务ID
+    let selectedTaskIds = [];
+
+    // 处理任务选择
+    function handleTaskSelection(taskId, isChecked) {
+      if (isChecked) {
+        // 添加到选中列表
+        if (!selectedTaskIds.includes(taskId)) {
+          selectedTaskIds.push(taskId);
+        }
+      } else {
+        // 从选中列表中移除
+        selectedTaskIds = selectedTaskIds.filter(id => id !== taskId);
+      }
+      
+      console.log('当前选中的任务:', selectedTaskIds);
+    }
+
+    // 全选/取消全选
+    function selectAllTasks(isChecked) {
+      // 获取所有可选择的复选框
+      const checkboxes = document.querySelectorAll('.task-checkbox:not(:disabled)');
+      
+      checkboxes.forEach(checkbox => {
+        checkbox.checked = isChecked;
+        const taskId = parseInt(checkbox.dataset.taskId);
+        
+        if (isChecked) {
+          // 添加到选中列表
+          if (!selectedTaskIds.includes(taskId)) {
+            selectedTaskIds.push(taskId);
+          }
+        } else {
+          // 从选中列表中移除
+          selectedTaskIds = selectedTaskIds.filter(id => id !== taskId);
+        }
+      });
+      
+      console.log('当前选中的任务:', selectedTaskIds);
+    }
+    
+    // 任务排序函数
+    function sortTasks(field, order) {
+      // 更新当前排序状态
+      currentSort.field = field;
+      currentSort.order = order;
+      
+      // 重新应用过滤和渲染
+      applyFiltersAndRender();
+    }
+
+    // 渲染任务列表
+    function renderTaskList(tasks) {
+      const tbody = document.getElementById('taskTableBody');
+      tbody.innerHTML = '';
+      
+      // 保存当前任务列表
+      currentTasks = tasks;
+      
+      // 计算分页信息
+      totalPages = Math.ceil(tasks.length / itemsPerPage);
+      
+      // 应用当前排序规则
+      tasks.sort((a, b) => {
+        let result = 0;
+        const dateA = new Date(a[currentSort.field]);
+        const dateB = new Date(b[currentSort.field]);
+        
+        if (dateA < dateB) {
+          result = -1;
+        } else if (dateA > dateB) {
+          result = 1;
+        }
+        
+        // 如果是降序排序，则反转结果
+        return currentSort.order === 'desc' ? -result : result;
+      });
+
+      if (tasks.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9">暂无任务数据</td></tr>';
+        renderPagination(0, 1, 0);
+        return;
+      }
+
+      // 获取当前页的数据
+      const startIndex = (currentPage - 1) * itemsPerPage;
+      const endIndex = Math.min(startIndex + itemsPerPage, tasks.length);
+      const pageTasks = tasks.slice(startIndex, endIndex);
+
+      pageTasks.forEach((task, index) => {
+        // 根据状态设置样式
+        let statusClass = '';
+        let statusText = task.status;
+
+          switch(task.status) {
+            case '待执行':
+              statusClass = 'status-pending';
+              break;
+            case '进行中':
+              statusClass = 'status-success';
+              break;
+            case '已完成':
+              statusClass = 'status-finished';
+              break;
+            case '失败':
+              statusClass = 'status-failed';
+              break;
+            default:
+              statusClass = 'status-pending';
+          }
+
+          // 解析任务类型
+          let taskTypesText = '';
+          if (task.task_types) {
+            try {
+              let taskTypes = task.task_types;
+              // 如果是字符串，尝试解析为JSON数组
+              if (typeof task.task_types === 'string') {
+                try {
+                  taskTypes = JSON.parse(task.task_types);
+                } catch (e) {
+                  // 如果解析失败，可能是逗号分隔的字符串
+                  taskTypes = task.task_types.split(',').map(type => type.trim()).filter(type => type);
+                }
+              }
+              
+              // 确保是数组
+              if (!Array.isArray(taskTypes)) {
+                taskTypes = [taskTypes];
+              }
+              
+              // 任务类型英文到中文的映射
+              const taskTypeMapping = {
+                'pile': '打桩',
+                'carrier': '支架',
+                'module': '光伏',
+                'road': '道路统计',
+                '打桩': '打桩',
+                '支架': '支架',
+                '光伏': '光伏',
+                '道路统计': '道路统计'
+              };
+              
+              // 将任务类型转换为中文显示
+              const chineseTaskTypes = taskTypes.map(type => taskTypeMapping[type] || type);
+              taskTypesText = chineseTaskTypes.join(', ');
+            } catch (e) {
+              console.error('解析任务类型出错:', e);
+              taskTypesText = task.task_types;
+            }
+          }
+
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>
+              <input type="checkbox" class="form-check-input task-checkbox" data-task-id="${task.id}" onchange="handleTaskSelection(${task.id}, this.checked)">
+            </td>
+            <td>
+              ${task.plan_name}
+            </td>
+            <td>${task.plan_type}</td>
+            <td>${task.project_name}</td>
+            <td>${task.execution_device}</td>
+            <td>${task.start_time}</td>
+            <td>${task.end_time}</td>
+            <td>${taskTypesText}</td>
+            <td><span class="status-badge ${statusClass}">${task.status}</span></td>
+            <td>
+              <div class="action-dropdown">
+                <button class="btn-action"><i class="fas fa-ellipsis-v"></i></button>
+                <div class="action-dropdown-content">
+                  <a href="javascript:void(0)" onclick="showTaskDetail(${task.id})"><i class="fas fa-eye"></i> 查看</a>
+                  <a href="javascript:void(0)" onclick="showEditTaskModal(${task.id})"><i class="fas fa-edit"></i> 编辑</a>
+                  <a href="javascript:void(0)" onclick="deleteTask(${task.id})" class="text-danger"><i class="fas fa-trash"></i> 删除</a>
+                </div>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(row);
+        });
+        
+        // 添加首行特殊处理
+        setTimeout(() => {
+          const firstRow = document.querySelector('#taskTable tbody tr');
+          if (firstRow) {
+            const firstActionDropdown = firstRow.querySelector('.action-dropdown');
+            if (firstActionDropdown) {
+              firstActionDropdown.classList.add('first-row');
+            }
+          }
+        }, 0);
+        
+        // 渲染分页控件
+        renderPagination(totalPages, currentPage, tasks.length);
+    }
+    
+    // 渲染分页控件
+    function renderPagination(totalPages, currentPage, totalItems) {
+      const paginationContainer = document.getElementById('paginationContainer');
+      if (!paginationContainer) return;
+      
+      paginationContainer.innerHTML = '';
+      
+      // 如果没有数据，不显示分页控件
+      if (totalPages <= 0) {
+        return;
+      }
+      
+      let paginationHTML = `
+        <div id="pagination" style="display: flex; justify-content: center; align-items: center; margin-top: 20px; gap: 10px;">
+          <button id="firstPage" class="btn btn-secondary" onclick="goToPage(1)">首页</button>
+          <button id="prevPage" class="btn btn-secondary" onclick="prevPage()">上一页</button>
+          <span id="pageInfo">${currentPage} / ${totalPages}</span>
+          <button id="nextPage" class="btn btn-secondary" onclick="nextPage()">下一页</button>
+          <button id="lastPage" class="btn btn-secondary" onclick="goToPage(${totalPages})">末页</button>
+          <span>
+            转到第<input type="number" id="pageInput" style="width: 60px; padding: 5px; margin: 0 5px;" min="1" max="${totalPages}" value="${currentPage}">页
+            <button class="btn btn-primary" onclick="jumpToPage()" style="padding: 5px 10px;">GO</button>
+          </span>
+        </div>
+      `;
+      
+      paginationContainer.innerHTML = paginationHTML;
+    }
+    
+    // 全局变量用于分页
+    let currentTasks = [];
+    let currentPage = 1;
+    const itemsPerPage = 10;
+    let totalPages = 0;
+    
+    // 跳转到指定页
+    function goToPage(page) {
+      if (page >= 1 && page <= totalPages) {
+        currentPage = page;
+        renderCurrentPage();
+        updatePaginationInfo();
+      }
+    }
+    
+    // 上一页
+    function prevPage() {
+      // 检查是否只有一页数据
+      if (totalPages <= 1) {
+        return;
+      }
+      if (currentPage > 1) {
+        goToPage(currentPage - 1);
+      }
+    }
+    
+    // 下一页
+    function nextPage() {
+      // 检查是否只有一页数据
+      if (totalPages <= 1) {
+        return;
+      }
+      if (currentPage < totalPages) {
+        goToPage(currentPage + 1);
+      }
+    }
+    
+    // 跳转到指定页码
+    function jumpToPage() {
+      // 检查是否只有一页数据
+      if (totalPages <= 1) {
+        return;
+      }
+      const pageInput = document.getElementById('pageInput');
+      if (pageInput) {
+        const page = parseInt(pageInput.value);
+        if (!isNaN(page) && page >= 1 && page <= totalPages) {
+          goToPage(page);
+        } else {
+          alert(`请输入有效的页码 (1-${totalPages})`);
+        }
+      }
+    }
+    
+    // 更新分页信息
+    function updatePaginationInfo() {
+      const pageInfo = document.getElementById('pageInfo');
+      const pageInput = document.getElementById('pageInput');
+      const firstPageBtn = document.getElementById('firstPage');
+      const prevPageBtn = document.getElementById('prevPage');
+      const nextPageBtn = document.getElementById('nextPage');
+      const lastPageBtn = document.getElementById('lastPage');
+      
+      if (pageInfo) {
+        pageInfo.textContent = `${currentPage} / ${totalPages}`;
+      }
+      
+      if (pageInput) {
+        pageInput.max = totalPages;
+        pageInput.value = currentPage;
+      }
+      
+      // 如果只有一页，禁用所有分页按钮
+      if (totalPages <= 1) {
+        if (firstPageBtn) firstPageBtn.disabled = true;
+        if (prevPageBtn) prevPageBtn.disabled = true;
+        if (nextPageBtn) nextPageBtn.disabled = true;
+        if (lastPageBtn) lastPageBtn.disabled = true;
+        if (pageInput) pageInput.disabled = true;
+      } else {
+        // 否则根据当前页码启用/禁用相应按钮
+        if (firstPageBtn) firstPageBtn.disabled = (currentPage === 1);
+        if (prevPageBtn) prevPageBtn.disabled = (currentPage === 1);
+        if (nextPageBtn) nextPageBtn.disabled = (currentPage === totalPages);
+        if (lastPageBtn) lastPageBtn.disabled = (currentPage === totalPages);
+        if (pageInput) pageInput.disabled = false;
+      }
+    }
+    
+    // 渲染当前页
+    function renderCurrentPage() {
+      // 应用当前排序规则
+      const sortedTasks = [...currentTasks];
+      sortedTasks.sort((a, b) => {
+        let result = 0;
+        const dateA = new Date(a[currentSort.field]);
+        const dateB = new Date(b[currentSort.field]);
+        
+        if (dateA < dateB) {
+          result = -1;
+        } else if (dateA > dateB) {
+          result = 1;
+        }
+        
+        // 如果是降序排序，则反转结果
+        return currentSort.order === 'desc' ? -result : result;
+      });
+      
+      const startIndex = (currentPage - 1) * itemsPerPage;
+      const endIndex = startIndex + itemsPerPage;
+      const pageTasks = sortedTasks.slice(startIndex, endIndex);
+      
+      const tbody = document.getElementById('taskTableBody');
+      tbody.innerHTML = '';
+      
+      if (pageTasks.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10">暂无任务数据</td></tr>';
+        return;
+      }
+      
+      pageTasks.forEach((task, index) => {
+        // 根据状态设置样式
+        let statusClass = '';
+        let statusText = task.status;
+
+          switch(task.status) {
+            case '待执行':
+              statusClass = 'status-pending';
+              break;
+            case '进行中':
+              statusClass = 'status-success';
+              break;
+            case '已完成':
+              statusClass = 'status-finished';
+              break;
+            case '失败':
+              statusClass = 'status-failed';
+              break;
+            default:
+              statusClass = 'status-pending';
+          }
+
+          // 解析任务类型
+          let taskTypesText = '';
+          if (task.task_types) {
+            try {
+              let taskTypes = task.task_types;
+              // 如果是字符串，尝试解析为JSON数组
+              if (typeof task.task_types === 'string') {
+                try {
+                  taskTypes = JSON.parse(task.task_types);
+                } catch (e) {
+                  // 如果解析失败，可能是逗号分隔的字符串
+                  taskTypes = task.task_types.split(',').map(type => type.trim()).filter(type => type);
+                }
+              }
+              
+              // 确保是数组
+              if (!Array.isArray(taskTypes)) {
+                taskTypes = [taskTypes];
+              }
+              
+              // 任务类型英文到中文的映射
+              const taskTypeMapping = {
+                'pile': '打桩',
+                'carrier': '支架',
+                'module': '光伏',
+                'road': '道路统计',
+                '打桩': '打桩',
+                '支架': '支架',
+                '光伏': '光伏',
+                '道路统计': '道路统计'
+              };
+              
+              // 将任务类型转换为中文显示
+              const chineseTaskTypes = taskTypes.map(type => taskTypeMapping[type] || type);
+              taskTypesText = chineseTaskTypes.join(', ');
+            } catch (e) {
+              console.error('解析任务类型出错:', e);
+              taskTypesText = task.task_types;
+            }
+          }
+
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>
+              <input type="checkbox" class="form-check-input task-checkbox" data-task-id="${task.id}" onchange="handleTaskSelection(${task.id}, this.checked)">
+            </td>
+            <td>
+              ${task.plan_name}
+            </td>
+            <td>${task.plan_type}</td>
+            <td>${task.project_name}</td>
+            <td>${task.execution_device}</td>
+            <td>${task.start_time}</td>
+            <td>${task.end_time}</td>
+            <td>${taskTypesText}</td>
+            <td><span class="status-badge ${statusClass}">${task.status}</span></td>
+            <td>
+              <div class="action-dropdown">
+                <button class="btn-action"><i class="fas fa-ellipsis-v"></i></button>
+                <div class="action-dropdown-content">
+                  <a href="javascript:void(0)" onclick="showTaskDetail(${task.id})"><i class="fas fa-eye"></i> 查看</a>
+                  <a href="javascript:void(0)" onclick="showEditTaskModal(${task.id})"><i class="fas fa-edit"></i> 编辑</a>
+                  <a href="javascript:void(0)" onclick="deleteTask(${task.id})" class="text-danger"><i class="fas fa-trash"></i> 删除</a>
+                </div>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(row);
+        });
+    }
+    
+    // 从服务器加载任务列表
+    function loadTasks() {
+      // 显示加载指示器
+      document.getElementById('loadingIndicator').style.display = 'block';
+      document.getElementById('taskTableBody').innerHTML = '';
+
+      // 添加超时控制，避免长时间无响应
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超时
+
+      fetch('/api/plans', { signal: controller.signal })
+        .then(response => {
+          clearTimeout(timeoutId);
+          return response.json();
+        })
+        .then(data => {
+          // 隐藏加载指示器
+          document.getElementById('loadingIndicator').style.display = 'none';
+
+          if (data.success) {
+            currentTasks = data.data;
+            totalPages = Math.ceil(currentTasks.length / itemsPerPage);
+            currentPage = 1;
+            renderCurrentPage();
+            renderPagination(totalPages, currentPage, currentTasks.length);
+          } else {
+            console.error('获取计划列表失败:', data.error);
+            document.getElementById('taskTableBody').innerHTML = '<tr><td colspan="10">加载计划列表失败</td></tr>';
+            renderPagination(0, 1, 0);
+          }
+        })
+        .catch(error => {
+          clearTimeout(timeoutId);
+          // 隐藏加载指示器
+          document.getElementById('loadingIndicator').style.display = 'none';
+          
+          if (error.name === 'AbortError') {
+            console.error('获取计划列表超时');
+            document.getElementById('taskTableBody').innerHTML = '<tr><td colspan="9">加载计划列表超时</td></tr>';
+          } else {
+            console.error('获取计划列表出错:', error);
+            document.getElementById('taskTableBody').innerHTML = '<tr><td colspan="9">加载计划列表出错</td></tr>';
+          }
+          renderPagination(0, 1, 0);
+        });
+    }
+
+    // 显示任务详情
+    function showTaskDetail(taskId) {
+        // 获取任务详情
+        // 添加超时控制，避免长时间无响应
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超时
+
+        fetch(`/api/plans/${taskId}`, { signal: controller.signal })
+          .then(response => {
+            clearTimeout(timeoutId);
+            return response.json();
+          })
+          .then(data => {
+            if (data.success) {
+              const task = data.data;
+
+              // 填充详情数据
+              document.getElementById('detailPlanName').textContent = task.plan_name;
+              document.getElementById('detailPlanType').textContent = task.plan_type;
+              document.getElementById('detailAreaName').textContent = task.area_name;
+              document.getElementById('detailProjectName').textContent = task.project_name;
+              document.getElementById('detailExecutionDevice').textContent = task.execution_device;
+              document.getElementById('detailStartTime').textContent = task.start_time;
+              document.getElementById('detailEndTime').textContent = task.end_time;
+              document.getElementById('detailStatisticPeriod').textContent = task.statistic_period;
+              document.getElementById('detailRemark').textContent = task.remark || '无';
+
+              // 设置状态显示
+              let statusClass = '';
+              switch(task.status) {
+                case '待执行':
+                  statusClass = 'status-pending';
+                  break;
+                case '进行中':
+                  statusClass = 'status-success';
+                  break;
+                case '已完成':
+                  statusClass = 'status-finished';
+                  break;
+                default:
+                  statusClass = 'status-pending';
+              }
+              document.getElementById('detailStatus').innerHTML = `<span class="status-badge ${statusClass}">${task.status}</span>`;
+
+              // 处理任务类型
+              const taskTypesContainer = document.getElementById('detailTaskTypes');
+              taskTypesContainer.innerHTML = '';
+              if (task.task_types) {
+                try {
+                  let taskTypes = task.task_types;
+                  // 如果是字符串，尝试解析为JSON数组
+                  if (typeof task.task_types === 'string') {
+                    try {
+                      taskTypes = JSON.parse(task.task_types);
+                    } catch (e) {
+                      // 如果解析失败，可能是逗号分隔的字符串
+                      taskTypes = task.task_types.split(',').map(type => type.trim()).filter(type => type);
+                    }
+                  }
+                  
+                  // 确保是数组
+                  if (!Array.isArray(taskTypes)) {
+                    taskTypes = [taskTypes];
+                  }
+                  
+                  // 任务类型英文到中文的映射
+                  const taskTypeMapping = {
+                    'pile': '打桩',
+                    'carrier': '支架',
+                    'module': '光伏',
+                    'road': '道路统计',
+                    '打桩': '打桩',
+                    '支架': '支架',
+                    '光伏': '光伏',
+                    '道路统计': '道路统计'
+                  };
+                  
+                  // 将任务类型转换为中文显示
+                  const chineseTaskTypes = taskTypes.map(type => taskTypeMapping[type] || type);
+                  chineseTaskTypes.forEach(type => {
+                    const badge = document.createElement('span');
+                    badge.className = 'badge bg-primary me-1';
+                    badge.textContent = type;
+                    taskTypesContainer.appendChild(badge);
+                  });
+                } catch (e) {
+                  console.error('解析任务类型出错:', e);
+                  taskTypesContainer.textContent = task.task_types;
+                }
+              }
+
+              // 处理区域数据
+              const polygonContainer = document.getElementById('detailPolygonData');
+              let polygonCoordinates = [];
+              
+              // 优先使用 polygon_coordinates 字段
+              if (task.polygon_coordinates) {
+                try {
+                  // 确保正确解析 polygon_coordinates 字段
+                  if (typeof task.polygon_coordinates === 'string') {
+                    polygonCoordinates = JSON.parse(task.polygon_coordinates);
+                  } else {
+                    polygonCoordinates = task.polygon_coordinates;
+                  }
+                  
+                  if (polygonCoordinates && polygonCoordinates.length > 0) {
+                    polygonContainer.innerHTML = '<pre>' + JSON.stringify(polygonCoordinates, null, 2) + '</pre>';
+                  } else {
+                    polygonContainer.innerHTML = '暂无区域数据';
+                  }
+                } catch (e) {
+                  console.error('解析 polygon_coordinates 出错:', e);
+                  polygonContainer.innerHTML = '暂无区域数据';
+                }
+              } else if (task.polygon_data && task.polygon_data.coordinates) {
+                try {
+                  polygonCoordinates = task.polygon_data.coordinates;
+                  if (polygonCoordinates.length > 0) {
+                    polygonContainer.innerHTML = '<pre>' + JSON.stringify(polygonCoordinates, null, 2) + '</pre>';
+                  } else {
+                    polygonContainer.innerHTML = '暂无区域数据';
+                  }
+                } catch (e) {
+                  polygonContainer.innerHTML = '暂无区域数据';
+                }
+              } else {
+                polygonContainer.innerHTML = '暂无区域数据';
+              }
+
+              // 显示模态框
+              var modal = new bootstrap.Modal(document.getElementById('taskDetailModal'));
+              modal.show();
+
+              // 使用定时器确保模态框完全显示后再加载地图
+              setTimeout(() => {
+                showPolygonOnMap(polygonCoordinates);
+              }, 3000);
+            } else {
+              alert('获取计划详情失败: ' + data.error);
+            }
+          })
+          .catch(error => {
+            console.error('获取计划详情出错:', error);
+            alert('获取计划详情时发生错误');
+          });
+      }
+
+      // 在详情地图中显示区域区域
+      // 改进 showPolygonOnMap 函数以提高稳定性和错误处理
+      function showPolygonOnMap(coordinates) {
+        const mapContainer = document.getElementById('detailMapContainer');
+        if (!mapContainer) {
+          console.error('找不到 detailMapContainer 元素');
+          return;
+        }
+
+        // 清除之前的内容
+        mapContainer.innerHTML = '';
+
+        // 如果没有坐标数据，显示提示信息
+        if (!coordinates || coordinates.length === 0) {
+          mapContainer.innerHTML = '<div class="d-flex justify-content-center align-items-center h-100" style="color: white;">无区域数据</div>';
+          return;
+        }
+
+        // 确保coordinates是数组类型
+        if (typeof coordinates === 'string') {
+          try {
+            coordinates = JSON.parse(coordinates);
+          } catch (e) {
+            console.error('无法解析坐标数据:', e);
+            mapContainer.innerHTML = '<div class="d-flex justify-content-center align-items-center h-100" style="color: white;">数据格式错误</div>';
+            return;
+          }
+        }
+
+        // 创建 iframe 加载地图
+        const iframe = document.createElement('iframe');
+        iframe.src = '/map.html';
+        iframe.width = '100%';
+        iframe.height = '100%';
+        iframe.frameBorder = '0';
+        iframe.style.border = 'none';
+        iframe.style.overflow = 'hidden';
+        iframe.setAttribute('allow', 'fullscreen');
+        iframe.id = 'detailMapFrame'; // 添加ID以便调试
+
+        // 添加加载完成事件
+        iframe.onload = function() {
+          // 等待地图完全初始化后再发送数据
+          const sendPolygonData = () => {
+            if (iframe.contentWindow) {
+              // 使用更明确的消息格式
+              iframe.contentWindow.postMessage({
+                action: 'loadPolygonForView',
+                data: coordinates
+              }, '*');
+              console.log('已向地图iframe发送区域数据:', coordinates);
+            } else {
+              console.error('无法访问 iframe.contentWindow');
+              // 如果失败，稍后重试
+              setTimeout(sendPolygonData, 1000);
+            }
+          };
+          
+          // 增加等待时间确保地图完全初始化
+          setTimeout(sendPolygonData, 3000);
+          
+          // 添加额外的重试机制
+          setTimeout(() => {
+            sendPolygonData();
+          }, 6000);
+        };
+
+        // 错误处理
+        iframe.onerror = function() {
+          console.error('地图iframe加载失败');
+          mapContainer.innerHTML = '<div class="d-flex justify-content-center align-items-center h-100" style="color: white;">地图加载失败</div>';
+        };
+
+        // 将 iframe 添加到容器中
+        mapContainer.appendChild(iframe);
+      }
+
+
+      // 向地图iframe发送消息
+      function sendMessageToMap(action, data) {
+        const mapFrame = document.getElementById('mapFrame');
+        if (mapFrame && mapFrame.contentWindow) {
+          mapFrame.contentWindow.postMessage({ action: action, data: data }, '*');
+          // 如果是开始标注，启用其他按钮
+          if (action === 'startLabeling') {
+            document.getElementById('generatePolygonBtn').disabled = false;
+            document.getElementById('savePolygonBtn').disabled = false;
+          }
+        } else {
+          console.error('无法向地图iframe发送消息');
+        }
+      }
+
+      // 监听来自iframe的消息
+      window.addEventListener('message', function(event) {
+        if (event.data.type === 'polygonCreated') {
+          // 处理接收到的区域数据
+          const polygonData = event.data.data;
+
+          // 在页面上显示区域数据
+          document.getElementById('polygonData').innerHTML = JSON.stringify(polygonData.coordinates, null, 2);
+
+          // 将坐标数据存储在隐藏字段中，供表单提交时使用
+          document.getElementById('polygonCoordinates').value = JSON.stringify(polygonData.coordinates);
+
+          console.log('接收到区域数据:', polygonData);
+
+          // 显示保存成功的提示，符合规范要求
+          alert(`区域已保存成功`);
+        } else if (event.data.type === 'polygonUpdated') {
+          // 处理更新后的区域数据
+          const coordinates = event.data.coordinates;
+
+          // 更新页面上显示的区域数据
+          document.getElementById('polygonData').innerHTML = JSON.stringify(coordinates, null, 2);
+
+          // 更新隐藏字段中的坐标数据
+          document.getElementById('polygonCoordinates').value = JSON.stringify(coordinates);
+
+          console.log('区域已更新:', coordinates);
+        } else if (event.data.type === 'labelingStarted') {
+          // 标注开始后启用生成区域和保存按钮
+          document.getElementById('generatePolygonBtn').disabled = false;
+          document.getElementById('savePolygonBtn').disabled = false;
+        } else if (event.data.type === 'polygonSaved') {
+          // 处理区域保存成功的消息
+          console.log('区域已保存');
+        }
+      });
+    </script>
+</body>
+</html>

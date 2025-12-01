@@ -1,0 +1,2408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>区域可视化</title>
+  <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+  <script src="/Cesium/Cesium.js"></script>
+  <link href="/Cesium/Widgets/widgets.css" rel="stylesheet">
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: white;
+    }
+
+    #container {
+      display: flex;
+      flex-direction: row;
+      width: 100%;
+      height: 100%;
+    }
+
+    #devicePanel {
+      width: 350px;
+      background: rgba(42, 42, 42, 0.8);
+      color: white;
+      padding: 15px;
+      border-radius: 5px;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      backdrop-filter: blur(5px);
+      overflow-y: auto;
+      height: 100%;
+      box-sizing: border-box;
+    }
+
+    #mapContainer {
+      flex: 1;
+      position: relative;
+    }
+
+    #cesiumContainer {
+      width: 100%;
+      height: 100%;
+    }
+
+    #loadingOverlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+      color: white;
+      font-family: Arial, sans-serif;
+      transition: opacity 0.5s ease-out;
+    }
+
+    #loadingOverlay h1 {
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+
+    #loadingInfo {
+      font-size: 16px;
+      text-align: center;
+    }
+
+    #loadingProgress {
+      width: 100%;
+      height: 10px;
+      background: #333;
+      border-radius: 5px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    #progressBar {
+      height: 100%;
+      width: 0%;
+      background: #4CAF50;
+      transition: width 0.3s;
+    }
+
+    .control-group {
+      margin-bottom: 15px;
+    }
+
+    .control-group h3 {
+      margin: 0 0 10px 0;
+      color: #4CAF50;
+      font-size: 16px;
+    }
+
+    .control-button {
+      display: block;
+      width: 100%;
+      margin: 5px 0;
+      padding: 10px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.3s;
+    }
+
+    .control-button:hover {
+      background: #45a049;
+    }
+
+    .control-button:disabled {
+      background: #666;
+      cursor: not-allowed;
+    }
+
+    .control-button.warning {
+      background: #f44336;
+    }
+
+    .control-button.warning:hover {
+      background: #d32f2f;
+    }
+
+    .control-button.info {
+      background: #2196F3;
+    }
+
+    .control-button.info:hover {
+      background: #1976D2;
+    }
+
+    .status-item {
+      margin: 5px 0;
+      font-size: 13px;
+    }
+
+    .status-value {
+      color: #4CAF50;
+      font-weight: bold;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    textarea {
+      width: 100%;
+      height: 100px;
+      background: #333;
+      color: white;
+      border: 1px solid #555;
+      border-radius: 4px;
+      padding: 5px;
+      font-family: monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    #loadPanel {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(42, 42, 42, 0.95);
+      color: white;
+      padding: 20px;
+      border-radius: 5px;
+      z-index: 2000;
+      font-family: Arial, sans-serif;
+      min-width: 400px;
+      display: none;
+    }
+
+    #loadPanel input, #loadPanel textarea {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0 15px;
+      border-radius: 4px;
+      border: 1px solid #555;
+      background: #333;
+      color: white;
+      box-sizing: border-box;
+    }
+
+    #loadPanel button {
+      margin: 5px;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    #loadPanel .load-btn {
+      background: #4CAF50;
+      color: white;
+    }
+
+    #loadPanel .cancel-btn {
+      background: #f44336;
+      color: white;
+    }
+
+    /* 航线面板样式 */
+    #routePanel {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(42, 42, 42, 0.8);
+      color: white;
+      padding: 15px;
+      border-radius: 5px;
+      z-index: 1001;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      min-width: 250px;
+      backdrop-filter: blur(5px);
+      display: none;
+    }
+
+    #routesList {
+      max-height: 200px;
+      overflow-y: auto;
+      margin: 10px 0;
+      padding: 5px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 4px;
+    }
+
+    .route-item {
+      padding: 5px;
+      border-bottom: 1px solid #555;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .route-item:last-child {
+      border-bottom: none;
+    }
+
+    .route-item button {
+      background: #f44336;
+      color: white;
+      border: none;
+      padding: 2px 5px;
+      border-radius: 3px;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+    /* 航线移动控制样式 */
+    #routeMovementPanel {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(42, 42, 42, 0.8);
+      color: white;
+      padding: 15px;
+      border-radius: 5px;
+      z-index: 1001;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      min-width: 250px;
+      backdrop-filter: blur(5px);
+      display: none;
+    }
+
+    /* 订阅设置面板 */
+    #subscribePanel {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(42, 42, 42, 0.95);
+      color: white;
+      padding: 20px;
+      border-radius: 5px;
+      z-index: 2000;
+      font-family: Arial, sans-serif;
+      min-width: 400px;
+      display: none;
+    }
+
+    #subscribePanel input, #subscribePanel textarea {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0 15px;
+      border-radius: 4px;
+      border: 1px solid #555;
+      background: #333;
+      color: white;
+      box-sizing: border-box;
+    }
+
+    #subscribePanel button {
+      margin: 5px;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    #subscribePanel .subscribe-btn {
+      background: #4CAF50;
+      color: white;
+    }
+
+    #subscribePanel .cancel-btn {
+      background: #f44336;
+      color: white;
+    }
+
+    /* 无人机列表 */
+    #droneList {
+      max-height: 150px;
+      overflow-y: auto;
+      margin: 10px 0;
+      padding: 5px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 4px;
+    }
+
+    .drone-item {
+      padding: 8px;
+      border-bottom: 1px solid #555;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .drone-item:hover {
+      background-color: rgba(67, 160, 71, 0.3);
+    }
+
+    .drone-item:last-child {
+      border-bottom: none;
+    }
+
+    .drone-item button {
+      background: #f44336;
+      color: white;
+      border: none;
+      padding: 2px 5px;
+      border-radius: 3px;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+
+    /* 无人机信息显示 */
+    .drone-info-container {
+      flex: 1;
+    }
+
+    .drone-id {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .drone-info {
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 2px;
+    }
+
+    /* 设备列表面板 */
+    #devicesPanel {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(42, 42, 42, 0.95);
+      color: white;
+      padding: 20px;
+      border-radius: 5px;
+      z-index: 2000;
+      font-family: Arial, sans-serif;
+      min-width: 400px;
+      display: none;
+    }
+
+    .device-item {
+      padding: 5px;
+      border-bottom: 1px solid #555;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .device-item:last-child {
+      border-bottom: none;
+    }
+
+    .device-item button {
+      background: #f44336;
+      color: white;
+      border: none;
+      padding: 2px 5px;
+      border-radius: 3px;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+
+    /* 无人机选择面板样式 */
+    #droneSelectionPanel {
+      background: rgba(0, 0, 0, 0.3);
+      color: white;
+      padding: 10px;
+      border-radius: 4px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    #droneSelectionList {
+      max-height: 200px;
+      overflow-y: auto;
+      margin: 10px 0;
+      padding: 5px;
+    }
+
+    .drone-selection-item {
+      padding: 8px;
+      border-bottom: 1px solid #555;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .drone-selection-item:last-child {
+      border-bottom: none;
+    }
+
+    .drone-selection-item input {
+      margin-right: 10px;
+    }
+
+    .drone-selection-actions {
+      text-align: right;
+      margin-top: 10px;
+    }
+
+    .drone-selection-actions button {
+      margin-left: 10px;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .subscribe-btn {
+      background: #4CAF50;
+      color: white;
+    }
+
+    .cancel-btn {
+      background: #f44336;
+      color: white;
+    }
+
+    /* 加载航线按钮样式 */
+    #loadRouteFromAPI {
+      background: #FF9800;
+      color: white;
+    }
+
+    #loadRouteFromAPI:hover {
+      background: #F57C00;
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 1200px) {
+      #devicePanel {
+        width: 300px;
+      }
+    }
+
+    @media (max-width: 992px) {
+      #devicePanel {
+        width: 250px;
+        padding: 12px;
+        font-size: 13px;
+      }
+
+      .control-button {
+        padding: 8px;
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      #container {
+        flex-direction: column;
+      }
+
+      #devicePanel {
+        width: 100%;
+        height: auto;
+        max-height: 300px;
+      }
+
+      #mapContainer {
+        height: calc(100% - 300px);
+      }
+    }
+
+    @media (max-width: 480px) {
+      #devicePanel {
+        padding: 10px;
+        font-size: 12px;
+      }
+
+      .control-button {
+        padding: 6px;
+        font-size: 12px;
+      }
+
+      #loadingOverlay h1 {
+        font-size: 20px;
+      }
+
+      #loadingInfo {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="container">
+    <div id="devicePanel">
+      <div class="control-group">
+        <h3>设备控制</h3>
+
+        <!-- 无人机选择面板 -->
+        <div id="droneSelectionPanel">
+          <h3>请选择无人机:</h3>
+          <div id="droneSelectionList"></div>
+          <div class="drone-selection-actions">
+            <button type="button" id="loadRouteFromAPI" class="control-btn">航线</button>
+            <button type="button" id="clearRoutes" class="control-btn">清除所有航线</button>
+            <button type="button" id="subscribeDroneSelection" class="subscribe-btn">订阅</button>
+          </div>
+          <div>
+            <h4>已订阅的无人机:</h4>
+            <div id="droneList"></div>
+          </div>
+          <div>
+            <h4>航线信息:</h4>
+            <div id="routesList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="mapContainer">
+      <div id="cesiumContainer"></div>
+
+      <div id="loadingOverlay">
+        <h1>数据加载中...</h1>
+        <div id="loadingInfo">正在初始化Cesium viewer...</div>
+        <div id="loadingProgress">
+          <div id="progressBar"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 全局变量
+    let viewer;
+    let imageryLayer;
+    let kmlDataSources = {}; // 存储多个KML数据源
+    let routes = []; // 存储航线实体
+
+    // 设备相关变量
+    let devices = {}; // 存储所有设备 {deviceId: {entity, path, position, orientation, ...}}
+    let activeDeviceId = null; // 当前活动设备ID
+    let deviceMoving = false;
+    let deviceMovementInterval = null;
+    let routeMoving = false; // 航线移动状态
+    let routeMovementInterval = null; // 航线移动定时器
+    let routeProgress = 0; // 航线进度 (0-1)
+    let routeSpeed = 0.01; // 航线移动速度
+
+    // WebSocket相关变量
+    let websocket = null;
+    let isSubscribed = false;
+    let subscribedDrones = new Set(); // 订阅的无人机ID集合
+
+    // 无人机实体字典
+    let droneEntities = {}; // drone_id -> {entity, path, position, orientation, battery}
+
+    // 航线相关变量
+    let currentRouteWaypoints = []; // 存储当前航线的航点
+
+    // 订阅模式下的位置历史记录，用于计算方向
+    let subscriptionPositionHistory = {};
+
+    // 无人机选择相关变量
+    let selectedDroneIds = new Set(); // 存储用户选择的无人机ID
+
+    // 监听来自父页面的消息
+    window.addEventListener('message', function(event) {
+      if (event.data.type === 'switchArea' && event.data.coordinates) {
+        const coords = event.data.coordinates;
+        flyToArea(coords.longitude, coords.latitude, coords.height);
+        console.log(`已切换到${event.data.areaName}`);
+      }
+    });
+
+    // 飞到指定区域
+    function flyToArea(longitude, latitude, height) {
+      if (viewer) {
+        const targetPosition = Cesium.Cartesian3.fromDegrees(longitude, latitude, height || 2000);
+        viewer.camera.flyTo({
+          destination: targetPosition,
+          duration: 3
+        });
+        return true;
+      }
+      return false;
+    }
+
+    // 显示加载遮罩
+    function showLoadingOverlay() {
+      const overlay = document.getElementById('loadingOverlay');
+      overlay.style.display = 'flex';
+      overlay.style.opacity = '1';
+    }
+
+    // 隐藏加载遮罩
+    function hideLoadingOverlay() {
+      const overlay = document.getElementById('loadingOverlay');
+      overlay.style.opacity = '0';
+
+      setTimeout(() => {
+        overlay.style.display = 'none';
+      }, 500);
+    }
+
+    // 初始化Cesium
+    function initializeCesium() {
+      try {
+        document.getElementById('loadingInfo').textContent = '正在初始化Cesium Viewer...';
+
+        // 在创建Viewer之前彻底禁用Ion服务
+        Cesium.Ion.defaultAccessToken = '';
+        Cesium.Ion.defaultServer = null;
+        Cesium.Ion.dropAssetFromCache = true;
+
+        viewer = new Cesium.Viewer('cesiumContainer', {
+          infoBox: true,
+          selectionIndicator: true,
+          // 禁用默认的地形服务
+          terrainProvider: new Cesium.EllipsoidTerrainProvider(),
+          // 使用默认影像图层，然后替换为本地影像
+          baseLayerPicker: false,
+          // 关闭需要令牌的Bing Maps等服务
+          geocoder: false,
+          navigationHelpButton: false,
+          // 禁用Cesium Ion相关功能
+          shouldAnimate: false,
+          homeButton: false,
+          sceneModePicker: false,
+          timeline: false,
+          animation: false,
+          fullscreenButton: false,
+          vrButton: false,
+          shadows: false,
+          // 禁用所有需要访问令牌的功能
+          skyAtmosphere: false,
+          fog: false,
+          // 禁用在线服务
+          creditContainer: undefined,
+          // 使用本地影像图层
+          imageryProvider: new Cesium.UrlTemplateImageryProvider({
+            url: "http://localhost:8080/data/map/{z}/{x}/{reverseY}.jpg",
+            tilingScheme: new Cesium.GeographicTilingScheme(),
+            fileExtension: 'jpg',
+            requestTimeout: 30000
+          })
+        });
+
+        // 确保禁用所有Cesium Ion相关的默认影像提供者
+        viewer.scene.imageryLayers.removeAll();
+
+        // 添加本地影像图层
+        const localImageryProvider = new Cesium.UrlTemplateImageryProvider({
+          url: "http://localhost:8080/data/map/{z}/{x}/{reverseY}.jpg",
+          tilingScheme: new Cesium.GeographicTilingScheme(),
+          fileExtension: 'jpg',
+          requestTimeout: 30000
+        });
+
+        imageryLayer = viewer.imageryLayers.addImageryProvider(localImageryProvider);
+        imageryLayer.alpha = 1.0;
+
+        viewer.scene.globe.enableLighting = false;
+        viewer.scene.globe.depthTestAgainstTerrain = false;
+
+        viewer.camera.moveEnd.addEventListener(updateCameraInfo);
+
+        console.log('Cesium初始化完成');
+        document.getElementById('loadingInfo').textContent = 'Cesium初始化完成';
+
+        // 隐藏加载遮罩
+        hideLoadingOverlay();
+
+        // 初始化完成后绑定事件监听器
+        bindEventListeners();
+
+        // 自动加载KML文件
+        setTimeout(function() {
+          loadAllKML();
+        }, 2000);
+
+      } catch (error) {
+        console.error('Cesium初始化失败:', error);
+        document.getElementById('loadingInfo').textContent = 'Cesium初始化失败: ' + error.message;
+        hideLoadingOverlay();
+      }
+    }
+
+    // 检查Cesium版本和配置
+    function checkCesiumVersion() {
+      console.log('🔍 Cesium版本信息:');
+      console.log('- 版本:', Cesium.VERSION);
+
+      const webglSupported = typeof WebGLRenderingContext !== 'undefined';
+      const webassemblySupported = typeof WebAssembly !== 'undefined';
+
+      console.log('- 是否支持WebGL:', webglSupported);
+      console.log('- 是否支持WebAssembly:', webassemblySupported);
+
+      alert(`Cesium版本信息:\n版本: ${Cesium.VERSION}\nWebGL支持: ${webglSupported}\nWebAssembly支持: ${webassemblySupported}`);
+    }
+
+    // 更新状态函数
+    function updateStatus(elementId, message, isError = false) {
+      const element = document.getElementById(elementId);
+      if (element) {
+        element.textContent = message;
+        if (isError) {
+          element.style.color = '#f44336'; // 红色表示错误
+        } else {
+          element.style.color = '#4CAF50'; // 绿色表示正常
+        }
+      }
+    }
+
+    // 加载影像图层
+    function loadImagery() {
+      try {
+        console.log('开始加载影像数据...');
+
+        const imageryProvider = new Cesium.UrlTemplateImageryProvider({
+          url: "http://localhost:8080/data/map/{z}/{x}/{reverseY}.jpg",
+          tilingScheme: new Cesium.GeographicTilingScheme(),
+          fileExtension: 'jpg',
+          maximumLevel: 7, // 设置最大层级为7，与实际瓦片数据匹配
+          requestTimeout: 30000
+        });
+
+        imageryLayer = viewer.imageryLayers.addImageryProvider(imageryProvider);
+        imageryLayer.alpha = 1.0;
+        imageryLayer.show = true;
+
+        console.log('影像图层已添加');
+
+      } catch (error) {
+        console.error('影像加载错误:', error);
+      }
+    }
+
+    // 更新相机信息
+    function updateCameraInfo() {
+      const height = Math.round(Cesium.Cartographic.fromCartesian(viewer.camera.position).height);
+    }
+
+    // 加载KML的通用函数
+    function loadKML(kmlUrl, kmlName) {
+      console.log(`开始加载 ${kmlName} KML...`);
+      console.log(`KML文件完整URL: ${window.location.origin}${kmlUrl}`);
+
+      // 检查KML数据源是否已存在
+      if (kmlDataSources[kmlName]) {
+        console.log(`${kmlName} KML已加载，跳过加载`);
+        return Promise.resolve(kmlDataSources[kmlName]);
+      }
+
+      // 配置KML加载选项以减少警告
+      const kmlOptions = {
+        clampToGround: true,
+        fill: Cesium.Color.WHITE.withAlpha(0.5),
+        stroke: Cesium.Color.BLACK,
+        strokeWidth: 1,
+        markerColor: Cesium.Color.RED,
+        // 处理不支持的元素
+        processPoints: false, // 不处理点元素以避免某些错误
+        processPolygons: true,
+        processPolylines: true,
+        // 添加 tessellate 选项以减少警告
+        tessellate: true
+      };
+
+      return Cesium.KmlDataSource.load(kmlUrl, {
+        camera: viewer.scene.camera,
+        canvas: viewer.scene.canvas,
+        clampToGround: kmlOptions.clampToGround,
+        fill: kmlOptions.fill,
+        stroke: kmlOptions.stroke,
+        strokeWidth: kmlOptions.strokeWidth,
+        markerColor: kmlOptions.markerColor,
+        tessellate: kmlOptions.tessellate
+      })
+        .then(dataSource => {
+          viewer.dataSources.add(dataSource);
+          kmlDataSources[kmlName] = dataSource;
+          dataSource.show = true; // 确保KML数据显示
+          console.log(`${kmlName} KML文件加载成功，包含 ${dataSource.entities.values.length} 个实体`);
+          return dataSource;
+        })
+        .catch(error => {
+          console.error(`${kmlName}文件加载失败:`, error);
+          let errorMsg = error.message || '未知错误';
+          if (errorMsg && typeof errorMsg === 'string') {
+            if (errorMsg.includes('404')) {
+              errorMsg = 'KML文件未找到，请检查文件路径';
+            } else if (errorMsg.includes('rte')) {
+              errorMsg = 'KML包含不支持的路线(Route)元素，已跳过加载';
+              // 返回一个空的数据源而不是抛出错误
+              const emptyDataSource = new Cesium.KmlDataSource();
+              return emptyDataSource;
+            }
+          }
+          // 即使出错也继续执行，不中断程序
+          const emptyDataSource = new Cesium.KmlDataSource();
+          return emptyDataSource;
+        });
+    }
+
+    // 加载所有KML文件
+    function loadAllKML() {
+      console.log('开始加载所有KML文件...');
+      const loadingInfo = document.getElementById('loadingInfo');
+      if (loadingInfo) {
+        loadingInfo.textContent = '正在加载所有KML文件...';
+      }
+
+      const kmlFiles = [
+        { url: '/data/kml_file/dasviewer_roadmap_south_20240424.kml', name: 'dasviewer_roadmap_south_20240424 KML' }
+      ];
+
+      // 添加超时控制
+      const timeout = 10000; // 10秒超时
+
+      let loadedCount = 0;
+      let failedCount = 0;
+      const totalFiles = kmlFiles.length;
+
+      kmlFiles.forEach(kmlFile => {
+        // 创建带超时的Promise
+        const loadWithTimeout = new Promise((resolve, reject) => {
+          const timeoutId = setTimeout(() => {
+            reject(new Error('加载超时'));
+          }, timeout);
+
+          loadKML(kmlFile.url, kmlFile.name)
+            .then(dataSource => {
+              clearTimeout(timeoutId);
+              resolve(dataSource);
+            })
+            .catch(error => {
+              clearTimeout(timeoutId);
+              reject(error);
+            });
+        });
+
+        loadWithTimeout
+          .then(dataSource => {
+            loadedCount++;
+            if (loadingInfo) {
+              loadingInfo.textContent = `已加载 ${loadedCount}/${totalFiles} 个KML文件`;
+            }
+
+            // 当所有文件都加载完成时
+            if (loadedCount + failedCount === totalFiles) {
+              if (loadedCount > 0) {
+                // 飞行到所有加载的数据范围
+                const allDataSources = Object.values(kmlDataSources);
+                if (allDataSources.length > 0) {
+                  viewer.flyTo(allDataSources);
+                }
+              }
+              if (loadingInfo) {
+                loadingInfo.textContent = `KML文件加载完成: 成功${loadedCount}个，失败${failedCount}个`;
+              }
+            }
+          })
+          .catch(error => {
+            failedCount++;
+            console.error(`${kmlFile.name}加载失败:`, error.message);
+
+            // 当所有文件都处理完成时
+            if (loadedCount + failedCount === totalFiles) {
+              const message = `KML文件加载完成: 成功${loadedCount}个，失败${failedCount}个`;
+              if (loadingInfo) {
+                loadingInfo.textContent = message;
+              }
+
+              if (failedCount > 0) {
+                alert(`部分KML文件加载失败: ${failedCount}个文件加载失败\n请确保kml_file目录下存在dasviewer_roadmap_south_20240424.kml文件`);
+              }
+            }
+          });
+      });
+    }
+
+    // ==================== 航线相关功能 ====================
+
+    // 从服务器API加载航线 - 根据选中的无人机
+    async function loadRouteFromAPI() {
+      try {
+        // 检查是否有选中的无人机
+        if (selectedDroneIds.size === 0) {
+          alert('请先选择至少一个无人机');
+          return;
+        }
+
+        // 显示加载状态
+        document.getElementById('loadingInfo').textContent = '正在从服务器加载航线数据...';
+        showLoadingOverlay();
+
+        // 构建API请求URL，包含选中的无人机ID
+        let apiUrl = '/api/routes/latest?';
+        let droneIdArray = Array.from(selectedDroneIds);
+        droneIdArray.forEach((id, index) => {
+          if (index > 0) apiUrl += '&';
+          apiUrl += `drone_ids=${encodeURIComponent(id)}`;
+        });
+
+        // 调用API获取航线数据
+        const response = await fetch(apiUrl);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const routeData = await response.json();
+
+        // 隐藏加载状态
+        hideLoadingOverlay();
+
+        // 处理航线数据
+        if (routeData.routes && Array.isArray(routeData.routes)) {
+          // 清除之前加载的航线
+          clearRoutes();
+
+          // 处理多个航线
+          let validRoutesCount = 0;
+          routeData.routes.forEach((route, index) => {
+            // 检查航线是否有效（至少包含2个点）
+            const hasValidWaypoints = route.waypoints && Array.isArray(route.waypoints) && route.waypoints.length >= 2;
+            const hasValidCoordinates = route.coordinates && Array.isArray(route.coordinates) && route.coordinates.length >= 2;
+
+            if (hasValidWaypoints || hasValidCoordinates) {
+              if (hasValidWaypoints) {
+                addRouteFromWaypoints(route.waypoints, route.name || `航线-${index + 1}`, route.options);
+              } else if (hasValidCoordinates) {
+                addRoute(route.coordinates, route.name || `航线-${index + 1}`, route.options);
+              }
+              validRoutesCount++;
+            } else {
+              console.warn(`无人机航线数据无效或点数不足:`, route);
+            }
+          });
+
+          console.log(`成功从API加载 ${routeData.routes.length} 条航线，其中有效航线 ${validRoutesCount} 条`);
+          if (validRoutesCount < droneIdArray.length) {
+            const noRouteDrones = droneIdArray.length - validRoutesCount;
+            alert(`成功加载 ${validRoutesCount} 个无人机的航线，${noRouteDrones} 个无人机没有有效航线`);
+          } else {
+            alert(`成功加载 ${selectedDroneIds.size} 个无人机的 ${validRoutesCount} 条航线`);
+          }
+        } else if (routeData.waypoints && Array.isArray(routeData.waypoints) && routeData.waypoints.length >= 2) {
+          // 处理单条航线（带航点信息）
+          clearRoutes();
+          addRouteFromWaypoints(routeData.waypoints, routeData.name || '航线', routeData.options);
+          console.log('航线加载成功');
+          alert('航线加载成功');
+        } else if (routeData.coordinates && Array.isArray(routeData.coordinates) && routeData.coordinates.length >= 2) {
+          // 处理单条航线（仅坐标）
+          clearRoutes();
+          addRoute(routeData.coordinates, routeData.name || '航线', routeData.options);
+          console.log('航线加载成功');
+          alert('航线加载成功');
+        } else {
+          // 没有有效航线数据
+          clearRoutes();
+          console.warn('API返回的航线数据格式不正确或没有有效航线');
+          alert('没有找到有效的航线数据');
+        }
+
+        updateRoutesList();
+
+        // 跳转到第一个选中的无人机位置
+        if (droneIdArray.length > 0) {
+          // 使用轮询方式等待航线加载完成后再跳转
+          const droneId = droneIdArray[0];
+          let attempts = 0;
+          const maxAttempts = 10;
+
+          function tryFlyToDrone() {
+            if (droneEntities[droneId]) {
+              flyToDrone(droneId);
+            } else if (attempts < maxAttempts) {
+              attempts++;
+              setTimeout(tryFlyToDrone, 300); // 每300毫秒检查一次
+            } else {
+              console.warn(`等待无人机 ${droneId} 实体创建超时`);
+            }
+          }
+
+          tryFlyToDrone();
+        }
+      } catch (error) {
+        console.error('从API加载航线失败:', error);
+        hideLoadingOverlay();
+        alert('从API加载航线失败: ' + error.message);
+      }
+    }
+
+    // 从航点数据添加航线（支持高度和点名称）
+    function addRouteFromWaypoints(waypoints, name, options = {}) {
+      // 验证航点数据
+      if (!Array.isArray(waypoints) || waypoints.length < 2) {
+        console.warn('航线航点无效，至少需要2个点:', name);
+        return null;
+      }
+
+      // 保存航点数据用于飞机移动
+      currentRouteWaypoints = waypoints;
+
+      // 将航点转换为笛卡尔坐标
+      const positions = waypoints.map(point =>
+        Cesium.Cartesian3.fromDegrees(point.longitude, point.latitude, point.height || 0)
+      );
+
+      // 创建航线实体
+      const routeEntity = viewer.entities.add({
+        name: name,
+        polyline: {
+          positions: positions,
+          width: options.width || 5,
+          material: new Cesium.PolylineGlowMaterialProperty({
+            color: options.color ? Cesium.Color.fromCssColorString(options.color) : Cesium.Color.CYAN,
+            glowPower: options.glowPower || 0.25
+          }),
+          clampToGround: options.clampToGround !== undefined ? options.clampToGround : false
+        }
+      });
+
+      // 保存航线的原始属性，用于高亮显示
+      routeEntity.originalColor = options.color ? Cesium.Color.fromCssColorString(options.color) : Cesium.Color.CYAN;
+      routeEntity.originalWidth = options.width || 5;
+      routeEntity.originalGlowPower = options.glowPower || 0.25;
+
+      // 存储与航线关联的航点标记实体
+      routeEntity.waypointEntities = [];
+
+      // 为每个航点添加标记
+      waypoints.forEach((point, index) => {
+        if (point.name) {
+          const waypointEntity = viewer.entities.add({
+            name: point.name,
+            position: Cesium.Cartesian3.fromDegrees(point.longitude, point.latitude, point.height || 0),
+            point: {
+              pixelSize: 8,
+              color: Cesium.Color.YELLOW,
+              outlineColor: Cesium.Color.BLACK,
+              outlineWidth: 2
+            },
+            label: {
+              text: point.name,
+              font: '14px sans-serif',
+              fillColor: Cesium.Color.WHITE,
+              outlineColor: Cesium.Color.BLACK,
+              outlineWidth: 2,
+              style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+              pixelOffset: new Cesium.Cartesian2(0, -20),
+              heightReference: Cesium.HeightReference.NONE
+            }
+          });
+          // 将航点实体添加到航线实体的数组中，便于后续删除
+          routeEntity.waypointEntities.push(waypointEntity);
+        }
+      });
+
+      routes.push(routeEntity);
+      return routeEntity;
+    }
+
+    // 添加航线到地图（仅坐标）
+    function addRoute(coordinates, name, options = {}) {
+      // 验证坐标数据
+      if (!Array.isArray(coordinates) || coordinates.length < 2) {
+        console.warn('航线坐标无效，至少需要2个点:', name);
+        return null;
+      }
+
+      // 将经纬度坐标转换为笛卡尔坐标
+      const positions = coordinates.map(coord =>
+        Cesium.Cartesian3.fromDegrees(coord[0], coord[1], coord[2] || 0)
+      );
+
+      // 创建航线实体
+      const routeEntity = viewer.entities.add({
+        name: name,
+        polyline: {
+          positions: positions,
+          width: options.width || 5,
+          material: new Cesium.PolylineGlowMaterialProperty({
+            color: options.color ? Cesium.Color.fromCssColorString(options.color) : Cesium.Color.CYAN,
+            glowPower: options.glowPower || 0.25
+          }),
+          clampToGround: options.clampToGround !== undefined ? options.clampToGround : false
+        }
+      });
+
+      // 保存航线的原始属性，用于高亮显示
+      routeEntity.originalColor = options.color ? Cesium.Color.fromCssColorString(options.color) : Cesium.Color.CYAN;
+      routeEntity.originalWidth = options.width || 5;
+      routeEntity.originalGlowPower = options.glowPower || 0.25;
+
+      // 为不支持航点的航线添加空的航点实体数组，保持一致性
+      routeEntity.waypointEntities = [];
+
+      routes.push(routeEntity);
+      return routeEntity;
+    }
+
+    // 更新航线列表显示
+    function updateRoutesList() {
+      const routesList = document.getElementById('routesList');
+      routesList.innerHTML = '';
+
+      if (routes.length === 0) {
+        routesList.innerHTML = '<p>暂无航线</p>';
+        return;
+      }
+
+      routes.forEach((route, index) => {
+        const routeItem = document.createElement('div');
+        routeItem.className = 'route-item';
+
+        const routeText = document.createElement('span');
+        routeText.textContent = route.name || `航线 ${index + 1}`;
+
+        const removeButton = document.createElement('button');
+        removeButton.textContent = '删除';
+        removeButton.onclick = function() {
+          removeRoute(index);
+        };
+
+        routeItem.appendChild(routeText);
+        routeItem.appendChild(removeButton);
+        routesList.appendChild(routeItem);
+
+        // 添加点击事件，实现航线高亮
+        routeItem.addEventListener('click', function(e) {
+          // 防止点击删除按钮时触发高亮
+          if (e.target !== removeButton) {
+            highlightRoute(index);
+          }
+        });
+      });
+    }
+
+    // 高亮指定索引的航线
+    function highlightRoute(index) {
+      if (index < 0 || index >= routes.length) {
+        console.warn('航线索引无效:', index);
+        return;
+      }
+
+      // 重置所有航线的颜色
+      routes.forEach((route, i) => {
+        // 获取航线的原始颜色
+        const originalColor = route.originalColor || Cesium.Color.CYAN;
+        const originalWidth = route.originalWidth || 5;
+
+        if (route.polyline) {
+          route.polyline.material = new Cesium.PolylineGlowMaterialProperty({
+            color: originalColor,
+            glowPower: route.originalGlowPower || 0.25
+          });
+          route.polyline.width = originalWidth;
+        }
+      });
+
+      // 高亮选中的航线
+      const selectedRoute = routes[index];
+
+      // 保存原始属性（如果尚未保存）
+      if (!selectedRoute.originalColor) {
+        selectedRoute.originalColor = selectedRoute.polyline.material.color || Cesium.Color.CYAN;
+        selectedRoute.originalWidth = selectedRoute.polyline.width || 5;
+        selectedRoute.originalGlowPower = selectedRoute.polyline.material.glowPower || 0.25;
+      }
+
+      // 设置高亮属性
+      if (selectedRoute.polyline) {
+        selectedRoute.polyline.material = new Cesium.PolylineGlowMaterialProperty({
+          color: Cesium.Color.YELLOW,
+          glowPower: 0.5
+        });
+        selectedRoute.polyline.width = 8;
+      }
+
+      console.log(`航线 ${index + 1} 已高亮显示`);
+    }
+
+    // 删除航线
+    function removeRoute(index) {
+      if (index >= 0 && index < routes.length) {
+        // 从地图中移除航线实体
+        const routeEntity = routes[index];
+        viewer.entities.remove(routeEntity);
+
+        // 删除与航线关联的航点标记
+        if (routeEntity.waypointEntities && Array.isArray(routeEntity.waypointEntities)) {
+          routeEntity.waypointEntities.forEach(waypointEntity => {
+            viewer.entities.remove(waypointEntity);
+          });
+        }
+
+        // 从数组中移除航线
+        routes.splice(index, 1);
+
+        // 更新航线列表显示
+        updateRoutesList();
+
+        console.log(`航线 ${index + 1} 已删除`);
+      }
+    }
+
+    // 清除所有航线
+    function clearRoutes() {
+      routes.forEach(route => {
+        viewer.entities.remove(route);
+        // 删除与航线关联的航点标记
+        if (route.waypointEntities && Array.isArray(route.waypointEntities)) {
+          route.waypointEntities.forEach(waypointEntity => {
+            viewer.entities.remove(waypointEntity);
+          });
+        }
+      });
+      routes = [];
+      currentRouteWaypoints = []; // 清除航线航点数据
+      updateRoutesList();
+      console.log('已清除所有航线');
+    }
+
+    // ==================== 设备相关功能 ====================
+
+    // 从设备管理页面加载无人机列表用于选择
+    async function loadDeviceListForSelection() {
+      try {
+        const response = await fetch('/api/devices/online/status');
+        const result = await response.json();
+        console.log('设备列表:', result);
+        if (result.success) {
+          // 确保传递给showDroneSelectionPanel的是正确格式的数据
+          showDroneSelectionPanel(result.data);
+        } else {
+          console.error('加载设备列表失败:', result.message);
+          alert('加载设备列表失败: ' + (result.message || '未知错误'));
+        }
+      } catch (error) {
+        console.error('加载设备列表失败:', error);
+        alert('网络错误: ' + (error.message || '未知错误'));
+      }
+    }
+
+    // 显示无人机选择面板
+    function showDroneSelectionPanel(devices) {
+      const panel = document.getElementById('droneSelectionPanel');
+      const list = document.getElementById('droneSelectionList');
+
+      // 清空之前的选择
+      selectedDroneIds.clear();
+
+      // 生成无人机列表
+      list.innerHTML = '';
+
+      // 确保devices是一个数组
+      const devicesArray = (devices && Array.isArray(devices)) ? devices :
+                          (devices && devices.data && Array.isArray(devices.data)) ? devices.data : [];
+
+      if (devicesArray.length === 0) {
+        list.innerHTML = '<p>暂无设备数据</p>';
+        panel.style.display = 'block';
+        return;
+      }
+
+      devicesArray.forEach(device => {
+        const item = document.createElement('div');
+        item.className = 'drone-selection-item';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = device.drone_id;
+        checkbox.id = device.drone_id;
+
+        const label = document.createElement('label');
+        label.htmlFor = device.drone_id;
+        label.textContent = `${device.drone_id}`;
+
+        const info = document.createElement('span');
+        if (device.working_status === 0) {
+          info.textContent = `  未工作`;
+        }
+        if (device.working_status === 1) {
+          info.textContent = `  工作中`;
+        }
+        if (device.working_status === 2) {
+          info.textContent = `  异常`;
+        }
+
+        item.appendChild(checkbox);
+        item.appendChild(label);
+        item.appendChild(info);
+        list.appendChild(item);
+
+        // 绑定事件
+        checkbox.addEventListener('change', function() {
+          if (this.checked) {
+            selectedDroneIds.add(this.value);
+          } else {
+            selectedDroneIds.delete(this.value);
+          }
+        });
+      });
+
+      panel.style.display = 'block';
+    }
+
+    // 订阅选中的无人机
+    function subscribeSelectedDrones() {
+      if (selectedDroneIds.size === 0) {
+        alert('请至少选择一个无人机');
+        return;
+      }
+
+      // 保存当前选中的无人机ID
+      const newlySubscribed = Array.from(selectedDroneIds);
+
+      // 订阅选中的无人机
+      subscribeToDrones(newlySubscribed);
+
+      // 跳转到第一个选中的无人机位置
+      if (newlySubscribed.length > 0) {
+        // 使用轮询方式等待无人机实体创建完成后再跳转
+        const droneId = newlySubscribed[0];
+        let attempts = 0;
+        const maxAttempts = 30; // 增加尝试次数
+
+        function tryFlyToDrone() {
+          if (droneEntities[droneId]) {
+            flyToDrone(droneId);
+          } else if (attempts < maxAttempts) {
+            attempts++;
+            setTimeout(tryFlyToDrone, 500); // 每500毫秒检查一次
+          } else {
+            console.warn(`等待无人机 ${droneId} 实体创建超时`);
+            // 即使超时也尝试跳转到默认位置
+            flyToDrone(droneId);
+          }
+        }
+
+        tryFlyToDrone();
+      }
+    }
+
+    // 为指定无人机创建设备
+    function createDeviceForDrone(droneId) {
+      // 生成唯一的设备ID
+      const deviceId = droneId;
+
+      // 如果设备已存在，则不重复创建
+      if (devices[deviceId]) {
+        console.log(`设备 ${deviceId} 已存在`);
+        return;
+      }
+
+      // 初始化位置
+      const initialPosition = {
+        longitude: 87.609556 + (Math.random() - 0.5) * 0.01,
+        latitude: 44.629005 + (Math.random() - 0.5) * 0.01,
+        height: 1000
+      };
+
+      // 创建设备实体
+      const entity = viewer.entities.add({
+        name: `${droneId}`,
+        position: new Cesium.CallbackProperty(function() {
+          return Cesium.Cartesian3.fromDegrees(
+            devices[deviceId].position.longitude,
+            devices[deviceId].position.latitude,
+            devices[deviceId].position.height
+          );
+        }, false),
+        model: {
+          uri: window.location.origin + '/data/glb_file/Airplane.glb',
+          minimumPixelSize: 32,
+          maximumScale: 10000,
+          scale: 5,
+          color: Cesium.Color.CYAN,
+          colorBlendMode: Cesium.ColorBlendMode.MIX,
+          colorBlendAmount: 0.5
+        },
+        orientation: new Cesium.CallbackProperty(function() {
+          const orient = devices[deviceId].orientation;
+          const pos = devices[deviceId].position;
+
+          const heading = Cesium.Math.toRadians(orient.heading);
+          const pitch = Cesium.Math.toRadians(orient.pitch);
+          const roll = Cesium.Math.toRadians(orient.roll);
+
+          const currentPosition = Cesium.Cartesian3.fromDegrees(pos.longitude, pos.latitude, pos.height);
+          const hpr = new Cesium.HeadingPitchRoll(heading, pitch, roll);
+
+          return Cesium.Transforms.headingPitchRollQuaternion(currentPosition, hpr);
+        }, false),
+        label: {
+          text: `${droneId}`,
+          font: '12px sans-serif',
+          fillColor: Cesium.Color.BLACK,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 2,
+          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          pixelOffset: new Cesium.Cartesian2(0, -20),
+          heightReference: Cesium.HeightReference.NONE
+        }
+      });
+
+      // 创建路径实体
+      const pathPositions = [];
+      const pathEntity = viewer.entities.add({
+        name: `${droneId}-路径`,
+        polyline: {
+          positions: new Cesium.CallbackProperty(() => pathPositions, false),
+          width: 2,
+          material: Cesium.Color.CYAN.withAlpha(0.6),
+          clampToGround: false
+        }
+      });
+
+      // 存储设备信息
+      devices[deviceId] = {
+        id: deviceId,
+        droneId: droneId,
+        entity: entity,
+        pathEntity: pathEntity,
+        path: pathPositions,
+        position: initialPosition,
+        orientation: {
+          heading: 0,
+          pitch: 0,
+          roll: 0
+        },
+        moving: false,
+        routeMoving: false
+      };
+
+      // 设置为当前活动设备（如果是第一个设备）
+      if (!activeDeviceId) {
+        activeDeviceId = deviceId;
+      }
+
+      console.log(`创建无人机设备: ${deviceId}`);
+    }
+
+    // 移除设备
+    function removeDevice(deviceId) {
+      if (!devices[deviceId]) return;
+
+      // 从地图中移除实体
+      viewer.entities.remove(devices[deviceId].entity);
+      viewer.entities.remove(devices[deviceId].pathEntity);
+
+      // 从设备列表中移除
+      delete devices[deviceId];
+
+      // 如果移除的是当前活动设备，设置新的活动设备或清空
+      if (activeDeviceId === deviceId) {
+        const deviceIds = Object.keys(devices);
+        activeDeviceId = deviceIds.length > 0 ? deviceIds[0] : null;
+      }
+
+      console.log(`移除设备: ${deviceId}`);
+      updateDeviceInfo();
+
+    }
+
+    // 获取飞机模型路径
+    function getAirplaneModelPath() {
+      // 优先使用Cesium自带的飞机模型
+      // 使用绝对URL确保正确加载
+      return '/data/glb_file/Airplane.glb';
+    }
+
+    // 更新设备信息显示
+    function updateDeviceInfo() {
+
+      let infoText = `<strong>设备数量: ${Object.keys(devices).length}</strong><br>`;
+
+      if (activeDeviceId && devices[activeDeviceId]) {
+        const device = devices[activeDeviceId];
+        infoText += `
+          <strong>当前设备: ${device.id}</strong><br>
+          经度: ${device.position.longitude.toFixed(6)}<br>
+          纬度: ${device.position.latitude.toFixed(6)}<br>
+          高度: ${device.position.height.toFixed(2)}米<br>
+          航向: ${device.orientation.heading.toFixed(2)}°<br>
+          俯仰: ${device.orientation.pitch.toFixed(2)}°<br>
+          滚转: ${device.orientation.roll.toFixed(2)}°<br>
+          状态: ${device.moving ? '移动中' : (device.routeMoving ? '航线移动中' : '静止')}<br>
+        `;
+      }
+
+      if (subscribedDrones.size > 0) {
+        infoText += `<br>已订阅无人机 (${subscribedDrones.size}个):<br>`;
+        subscribedDrones.forEach(droneId => {
+          infoText += `&nbsp;&nbsp;${droneId}<br>`;
+        });
+      }
+
+    }
+
+    // 更新无人机列表显示（修改后的版本）
+    function updateDroneList() {
+      const droneList = document.getElementById('droneList');
+      if (!droneList) return;
+
+      // 清空列表
+      droneList.innerHTML = '';
+
+      if (subscribedDrones.size === 0) {
+        droneList.innerHTML = '<p>暂无订阅</p>';
+        return;
+      }
+
+      // 为每个订阅的无人机创建列表项
+      subscribedDrones.forEach(droneId => {
+        const droneItem = document.createElement('div');
+        droneItem.className = 'drone-item';
+        droneItem.dataset.droneId = droneId;
+
+        // 无人机信息容器
+        const infoContainer = document.createElement('div');
+        infoContainer.className = 'drone-info-container';
+
+        // 无人机ID
+        const droneIdElement = document.createElement('div');
+        droneIdElement.className = 'drone-id';
+        droneIdElement.textContent = droneId;
+
+        // 无人机信息
+        const droneInfoElement = document.createElement('div');
+        droneInfoElement.className = 'drone-info';
+
+        if (droneEntities[droneId]) {
+          const entity = droneEntities[droneId];
+          const longitude = entity.position.longitude !== undefined ? entity.position.longitude.toFixed(6) : '未知';
+          const latitude = entity.position.latitude !== undefined ? entity.position.latitude.toFixed(6) : '未知';
+          const height = entity.position.height !== undefined ? entity.position.height.toFixed(1) : '未知';
+          const battery = entity.battery !== undefined ? `${entity.battery}%` : '未知';
+          droneInfoElement.innerHTML = `
+            经度: ${longitude}<br>
+            纬度: ${latitude}<br>
+            高度: ${height}m<br>
+            电量: ${battery}
+          `;
+        } else {
+          droneInfoElement.textContent = '等待数据...';
+        }
+
+        infoContainer.appendChild(droneIdElement);
+        infoContainer.appendChild(droneInfoElement);
+
+        // 取消订阅按钮
+        const removeButton = document.createElement('button');
+        removeButton.textContent = '取消订阅';
+        removeButton.className = 'drone-unsubscribe-btn';
+
+        // 使用闭包确保正确的 droneId
+        removeButton.addEventListener('click', (function(id) {
+          return function(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            console.log(`点击取消订阅按钮: ${id}`);
+            unsubscribeDrone(id);
+            return false;
+          };
+        })(droneId));
+
+        droneItem.appendChild(infoContainer);
+        droneItem.appendChild(removeButton);
+
+        // 整行点击事件（跳转到无人机位置）
+        droneItem.addEventListener('click', (function(id) {
+          return function(e) {
+            // 如果点击的是取消按钮，不执行跳转
+            if (e.target.classList.contains('drone-unsubscribe-btn')) {
+              return;
+            }
+            flyToDrone(id);
+          };
+        })(droneId));
+
+        droneList.appendChild(droneItem);
+      });
+    }
+
+    // 跳转到航线视角（固定高度25000）
+    function flyToRoute() {
+      // 如果有航线，计算航线的中心点并跳转到该位置
+      if (routes.length > 0) {
+        // 获取所有航线点的坐标
+        let allPositions = [];
+        routes.forEach(route => {
+          if (route.polyline && route.polyline.positions) {
+            // 对于CallbackProperty，我们需要获取实际的值
+            let positions = route.polyline.positions;
+            if (typeof positions.getValue === 'function') {
+              positions = positions.getValue();
+            }
+            if (Array.isArray(positions)) {
+              allPositions = allPositions.concat(positions);
+            } else if (positions instanceof Cesium.Cartesian3) {
+              allPositions.push(positions);
+            }
+          }
+        });
+
+        if (allPositions.length > 0) {
+          try {
+            // 计算所有点的边界球体
+            const boundingSphere = Cesium.BoundingSphere.fromPoints(allPositions);
+
+            // 获取中心点的经纬度
+            const centerCartographic = Cesium.Cartographic.fromCartesian(boundingSphere.center);
+            const centerLon = Cesium.Math.toDegrees(centerCartographic.longitude);
+            const centerLat = Cesium.Math.toDegrees(centerCartographic.latitude);
+
+            // 跳转到航线视角，固定高度25000
+            viewer.camera.flyTo({
+              destination: Cesium.Cartesian3.fromDegrees(centerLon, centerLat, 20000),
+              orientation: {
+                heading: Cesium.Math.toRadians(0),
+                pitch: Cesium.Math.toRadians(-90),
+                roll: 0
+              },
+              duration: 2
+            });
+
+            console.log('跳转到航线视角，高度20000');
+          } catch (error) {
+            console.warn('计算航线视角失败:', error);
+            // 如果计算失败，回退到默认视角
+            viewer.camera.flyTo({
+              destination: Cesium.Cartesian3.fromDegrees(87.609556, 44.629005, 20000),
+              orientation: {
+                heading: Cesium.Math.toRadians(0),
+                pitch: Cesium.Math.toRadians(-90),
+                roll: 0
+              },
+              duration: 2
+            });
+          }
+        }
+      } else {
+        // 如果没有航线但有无人机，跳转到第一个无人机位置
+        const droneIdArray = Array.from(selectedDroneIds);
+        if (droneIdArray.length > 0) {
+          const droneId = droneIdArray[0];
+          let attempts = 0;
+          const maxAttempts = 10;
+
+          function tryFlyToDrone() {
+            if (droneEntities[droneId]) {
+              flyToDrone(droneId);
+            } else if (attempts < maxAttempts) {
+              attempts++;
+              setTimeout(tryFlyToDrone, 300); // 每300毫秒检查一次
+            } else {
+              console.warn(`等待无人机 ${droneId} 实体创建超时`);
+            }
+          }
+
+          tryFlyToDrone();
+        }
+      }
+    }
+
+    // 跳转到无人机位置
+    function flyToDrone(droneId) {
+      let entity = null;
+
+      // 首先检查是否是订阅的无人机
+      if (droneEntities[droneId]) {
+        entity = droneEntities[droneId];
+      }
+      // 然后检查是否是本地设备
+      else if (devices[droneId]) {
+        entity = devices[droneId];
+      }
+
+      // 如果找不到实体，输出警告并返回
+      if (!entity) {
+        console.warn(`无人机 ${droneId} 不存在`);
+        return;
+      }
+
+      // 确保位置信息存在
+      if (!entity.position.longitude || !entity.position.latitude) {
+        console.warn(`无人机 ${droneId} 位置信息不完整`);
+        return;
+      }
+
+      // 飞到无人机位置（设置视角高度为25000）
+      viewer.camera.flyTo({
+        destination: Cesium.Cartesian3.fromDegrees(
+          entity.position.longitude,
+          entity.position.latitude,
+          20000
+        ),
+        orientation: {
+          heading: Cesium.Math.toRadians(0),
+          pitch: Cesium.Math.toRadians(-90),
+          roll: 0
+        },
+        duration: 2
+      });
+
+      console.log(`跳转到无人机 ${droneId} 位置`);
+    }
+
+    // 订阅多个无人机
+    function subscribeToDrones(droneIds) {
+      if (droneIds.length === 0) return;
+
+      // 连接WebSocket（如果尚未连接）
+      if (!websocket || websocket.readyState !== WebSocket.OPEN) {
+        connectWebSocket().then(() => {
+          sendSubscribeMessage(droneIds);
+        }).catch(error => {
+          alert('连接WebSocket服务器失败: ' + error.message);
+        });
+      } else {
+        sendSubscribeMessage(droneIds);
+      }
+    }
+
+    // 发送订阅消息
+    function sendSubscribeMessage(droneIds) {
+      const subscribeMessage = {
+        type: 'subscribe',
+        drone_ids: droneIds
+      };
+
+      if (websocket && websocket.readyState === WebSocket.OPEN) {
+        websocket.send(JSON.stringify(subscribeMessage));
+        droneIds.forEach(id => subscribedDrones.add(id));
+        isSubscribed = true;
+        console.log(`已订阅无人机: ${droneIds.join(', ')}`);
+        updateDeviceInfo();
+        updateDroneList();
+      } else {
+        console.warn('WebSocket未连接，无法发送订阅消息');
+        alert('WebSocket连接未建立，请稍后重试');
+      }
+    }
+
+    // 修改 unsubscribeDrone 函数，添加从地图删除实体的逻辑
+    function unsubscribeDrone(droneId) {
+      console.log(`开始取消订阅无人机: ${droneId}`);
+
+      // 检查无人机是否在订阅列表中
+      if (!subscribedDrones.has(droneId)) {
+        console.warn(`无人机 ${droneId} 不在订阅列表中`);
+        updateDroneList(); // 确保UI更新
+        return;
+      }
+
+      // 构造取消订阅消息
+      const unsubscribeMessage = {
+        type: 'unsubscribe',
+        drone_id: droneId
+      };
+
+      // 尝试通过WebSocket发送取消订阅消息
+      if (websocket && websocket.readyState === WebSocket.OPEN) {
+        try {
+          websocket.send(JSON.stringify(unsubscribeMessage));
+          console.log(`已发送取消订阅消息: ${droneId}`);
+        } catch (e) {
+          console.error(`发送取消订阅消息失败: ${e}`);
+        }
+      } else {
+        console.log("WebSocket未连接或未打开");
+      }
+
+      // 本地取消订阅（无论WebSocket是否成功）
+      subscribedDrones.delete(droneId);
+      console.log(`已从本地订阅列表中移除无人机 ${droneId}`);
+
+      // 从地图上删除无人机实体和路径
+      if (droneEntities[droneId]) {
+        // 删除实体
+        viewer.entities.remove(droneEntities[droneId].entity);
+        // 删除路径
+        viewer.entities.remove(droneEntities[droneId].pathEntity);
+        // 从内存中清除
+        delete droneEntities[droneId];
+        console.log(`已从地图上删除无人机 ${droneId} 的实体`);
+      }
+
+      // 如果没有订阅任何无人机，设置为未订阅状态
+      if (subscribedDrones.size === 0) {
+        isSubscribed = false;
+        console.log("已取消所有订阅");
+      }
+
+      // 更新显示
+      updateDeviceInfo();
+      updateDroneList();
+
+      console.log(`取消订阅完成，剩余订阅数: ${subscribedDrones.size}`);
+    }
+    // 连接WebSocket服务器
+    function connectWebSocket() {
+      if (websocket && websocket.readyState === WebSocket.OPEN) {
+        console.log('WebSocket连接已存在');
+        return Promise.resolve();
+      }
+
+      return new Promise((resolve, reject) => {
+        try {
+          // 替换为您的WebSocket服务器地址
+          websocket = new WebSocket(`ws://${window.location.host.split(':')[0]}:9999`);
+
+          websocket.onopen = function(event) {
+            console.log('WebSocket连接已建立');
+            resolve();
+          };
+
+          websocket.onmessage = function(event) {
+            try {
+              const data = JSON.parse(event.data);
+              handleDeviceData(data);
+            } catch (error) {
+              console.error('解析WebSocket消息失败:', error);
+            }
+          };
+
+          websocket.onclose = function(event) {
+            console.log('WebSocket连接已关闭');
+            isSubscribed = false;
+            updateDeviceInfo();
+          };
+
+          websocket.onerror = function(error) {
+            console.error('WebSocket错误:', error);
+            reject(error);
+          };
+        } catch (error) {
+          console.error('连接WebSocket失败:', error);
+          reject(error);
+        }
+      });
+    }
+
+    // 处理设备数据更新
+    function handleDeviceData(data) {
+      // 验证数据格式
+      if (!data || typeof data !== 'object') {
+        console.warn('接收到无效的设备数据');
+        return;
+      }
+
+      // 检查是否有错误信息
+      if (data.error) {
+        console.warn('接收到错误信息:', data.error);
+        return;
+      }
+
+      // 获取无人机ID
+      const droneId = data.drone_id || data.droneId;
+      if (!droneId) {
+        console.warn('接收到的数据缺少无人机ID');
+        return;
+      }
+
+      // 创建无人机实体（如果不存在）
+      if (!droneEntities[droneId]) {
+        createDroneEntity(droneId);
+      }
+
+      // 更新无人机位置和方向
+      const droneEntity = droneEntities[droneId];
+
+      // 如果没有无人机实体，直接返回
+      if (!droneEntity) {
+        console.warn(`无法找到或创建无人机实体: ${droneId}`);
+        return;
+      }
+
+      // 更新位置
+      if (data.longitude !== undefined && data.latitude !== undefined) {
+        droneEntity.position.longitude = data.longitude;
+        droneEntity.position.latitude = data.latitude;
+      }
+
+      if (data.height !== undefined) {
+        droneEntity.position.height = data.height;
+      }
+
+      // 更新方向 - 优先使用接收到的角度信息，如果没有则根据移动方向计算
+      if (data.heading !== undefined) {
+        droneEntity.orientation.heading = data.heading;
+      } else if (subscriptionPositionHistory[droneId] && subscriptionPositionHistory[droneId].length >= 2) {
+        // 根据历史位置计算方向
+        calculateDeviceOrientationFromHistory(droneId);
+      }
+
+      if (data.pitch !== undefined) {
+        droneEntity.orientation.pitch = data.pitch;
+      } else if (subscriptionPositionHistory[droneId] && subscriptionPositionHistory[droneId].length >= 2) {
+        // 根据历史位置计算俯仰角
+        calculateDeviceOrientationFromHistory(droneId);
+      }
+
+      if (data.roll !== undefined) {
+        droneEntity.orientation.roll = data.roll;
+      } else {
+        // 默认滚转角为0
+        droneEntity.orientation.roll = 0;
+      }
+
+      // 更新电量信息
+      if (data.battery !== undefined) {
+        droneEntity.battery = data.battery;
+      }
+
+      // 添加当前位置到历史记录
+      if (!subscriptionPositionHistory[droneId]) {
+        subscriptionPositionHistory[droneId] = [];
+      }
+
+      subscriptionPositionHistory[droneId].push({
+        longitude: droneEntity.position.longitude,
+        latitude: droneEntity.position.latitude,
+        height: droneEntity.position.height,
+        timestamp: Date.now()
+      });
+
+      // 保持历史记录最多10个点
+      if (subscriptionPositionHistory[droneId].length > 10) {
+        subscriptionPositionHistory[droneId].shift();
+      }
+
+      // 更新实体位置
+      const cartesianPosition = Cesium.Cartesian3.fromDegrees(
+        droneEntity.position.longitude,
+        droneEntity.position.latitude,
+        droneEntity.position.height
+      );
+
+      // 更新路径
+      droneEntity.path.push(cartesianPosition.clone());
+      if (droneEntity.path.length > 100) {
+        droneEntity.path.shift();
+      }
+
+      // 更新无人机列表显示
+      updateDroneList();
+
+      console.log(`更新无人机 ${droneId} 位置: ${data.longitude}, ${data.latitude}, ${data.height}`);
+    }
+
+    // 创建无人机实体
+    function createDroneEntity(droneId) {
+      // 初始化位置
+      const initialPosition = {
+        longitude: 87.609556 + (Math.random() - 0.5) * 0.01,
+        latitude: 44.629005 + (Math.random() - 0.5) * 0.01,
+        height: 61
+      };
+
+      // 初始化方向
+      const initialOrientation = {
+        heading: 0,
+        pitch: 0,
+        roll: 0
+      };
+
+      // 创建实体
+      const entity = viewer.entities.add({
+        name: `无人机-${droneId}`,
+        position: new Cesium.CallbackProperty(function() {
+          const pos = droneEntities[droneId].position;
+          // 确保返回有效的坐标
+          if (pos.longitude && pos.latitude) {
+            return Cesium.Cartesian3.fromDegrees(pos.longitude, pos.latitude, pos.height || 0);
+          }
+          // 返回默认位置
+          return Cesium.Cartesian3.fromDegrees(87.609556, 44.629005, 61);
+        }, false),
+        model: {
+          uri: window.location.origin + '/data/glb_file/Airplane.glb',
+          minimumPixelSize: 32,
+          maximumScale: 10000,
+          scale: 5,
+          color: Cesium.Color.CYAN,
+          colorBlendMode: Cesium.ColorBlendMode.MIX,
+          colorBlendAmount: 0.5
+        },
+        orientation: new Cesium.CallbackProperty(function() {
+          const orient = droneEntities[droneId].orientation;
+          const pos = droneEntities[droneId].position;
+
+          // 使用接收到的角度信息，转换为弧度
+          const heading = Cesium.Math.toRadians(orient.heading || 0);
+          const pitch = Cesium.Math.toRadians(orient.pitch || 0);
+          const roll = Cesium.Math.toRadians(orient.roll || 0);
+
+          const currentPosition = Cesium.Cartesian3.fromDegrees(
+            pos.longitude || 87.609556,
+            pos.latitude || 44.629005,
+            pos.height || 61
+          );
+          const hpr = new Cesium.HeadingPitchRoll(heading, pitch, roll);
+
+          return Cesium.Transforms.headingPitchRollQuaternion(currentPosition, hpr);
+        }, false),
+        label: {
+          text: `无人机-${droneId}`,
+          font: '12px sans-serif',
+          fillColor: Cesium.Color.WHITE,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 2,
+          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          pixelOffset: new Cesium.Cartesian2(0, -20),
+          heightReference: Cesium.HeightReference.NONE
+        }
+      });
+
+      // 创建路径实体
+      const pathPositions = [];
+      const pathEntity = viewer.entities.add({
+        name: `无人机-${droneId}-路径`,
+        polyline: {
+          positions: new Cesium.CallbackProperty(() => pathPositions, false),
+          width: 2,
+          material: Cesium.Color.CYAN.withAlpha(0.6),
+          clampToGround: false
+        }
+      });
+
+      // 存储实体信息
+      droneEntities[droneId] = {
+        entity: entity,
+        pathEntity: pathEntity,
+        path: pathPositions,
+        position: initialPosition,
+        orientation: initialOrientation,
+        battery: 0 // 初始化电量为100%
+      };
+
+      console.log(`创建无人机实体: ${droneId}`);
+
+      // 更新无人机列表显示
+      updateDroneList();
+    }
+
+    // 根据历史位置计算设备方向
+    function calculateDeviceOrientationFromHistory(droneId) {
+      if (!subscriptionPositionHistory[droneId] || subscriptionPositionHistory[droneId].length < 2) return;
+
+      // 获取最新的两个位置点
+      const history = subscriptionPositionHistory[droneId];
+      const latestPosition = history[history.length - 1];
+      const previousPosition = history[history.length - 2];
+
+      // 创建当前和前一个位置的大地坐标
+      const currentCartographic = Cesium.Cartographic.fromDegrees(
+        latestPosition.longitude,
+        latestPosition.latitude,
+        latestPosition.height
+      );
+
+      const previousCartographic = Cesium.Cartographic.fromDegrees(
+        previousPosition.longitude,
+        previousPosition.latitude,
+        previousPosition.height
+      );
+
+      // 计算航向角（使用Cesium的API）
+      const ellipsoidGeodesic = new Cesium.EllipsoidGeodesic(
+        previousCartographic,
+        currentCartographic
+      );
+
+      // 获取起始点的航向（弧度）
+      const headingRadians = ellipsoidGeodesic.startHeading;
+      // 修正航向，使飞机头部指向运动方向
+      const heading = Cesium.Math.toDegrees(headingRadians);
+
+      // 计算俯仰角（基于高度变化和实际距离）
+      const deltaHeight = latestPosition.height - previousPosition.height;
+
+      // 计算水平距离（使用球面距离计算）
+      const horizontalDistance = ellipsoidGeodesic.surfaceDistance;
+
+      let pitch = 0;
+      if (horizontalDistance > 0) {
+        // 俯仰角 = arctan(高度差 / 水平距离)
+        pitch = Cesium.Math.toDegrees(Math.atan2(deltaHeight, horizontalDistance));
+      }
+
+      // 更新无人机方向
+      if (droneEntities[droneId]) {
+        droneEntities[droneId].orientation.heading = heading;
+        droneEntities[droneId].orientation.pitch = pitch;
+        // 滚转角设为0（保持水平）
+        droneEntities[droneId].orientation.roll = 0;
+      }
+    }
+
+    // 更新设备位置和方向（供外部调用）
+    function updateDevicePosition(device, longitude, latitude, height, heading, pitch, roll) {
+      if (!device) return;
+
+      device.position.longitude = longitude;
+      device.position.latitude = latitude;
+      device.position.height = height !== undefined ? height : device.position.height;
+
+      // 如果提供了方向参数，则使用这些参数
+      if (heading !== undefined) device.orientation.heading = heading;
+      if (pitch !== undefined) device.orientation.pitch = pitch;
+      if (roll !== undefined) device.orientation.roll = roll;
+
+      const newPosition = Cesium.Cartesian3.fromDegrees(
+        device.position.longitude,
+        device.position.latitude,
+        device.position.height
+      );
+
+      // 添加位置到路径
+      device.path.push(newPosition.clone());
+
+      // 限制路径点数量
+      if (device.path.length > 100) {
+        device.path.shift();
+      }
+
+      updateDeviceInfo();
+    }
+
+    // 新增：为移动模式更新设备方向的函数（以航线移动为准）
+    function updateDeviceOrientationForMovement(device, previousPosition) {
+      // 创建当前和前一个位置的大地坐标
+      const currentCartographic = Cesium.Cartographic.fromDegrees(
+        device.position.longitude,
+        device.position.latitude,
+        device.position.height
+      );
+
+      const previousCartographic = Cesium.Cartographic.fromDegrees(
+        previousPosition.longitude,
+        previousPosition.latitude,
+        previousPosition.height
+      );
+
+      // 计算航向角（使用Cesium的API）
+      const ellipsoidGeodesic = new Cesium.EllipsoidGeodesic(
+        previousCartographic,
+        currentCartographic
+      );
+
+      // 获取起始点的航向（弧度）
+      const headingRadians = ellipsoidGeodesic.startHeading;
+      // 修正航向，使飞机头部指向运动方向
+      device.orientation.heading = Cesium.Math.toDegrees(headingRadians) - 90;
+
+      // 计算俯仰角（基于高度变化和实际距离）
+      const deltaHeight = device.position.height - previousPosition.height;
+
+      // 计算水平距离（使用球面距离计算）
+      const horizontalDistance = ellipsoidGeodesic.surfaceDistance;
+
+      if (horizontalDistance > 0) {
+        // 俯仰角 = arctan(高度差 / 水平距离)
+        device.orientation.pitch = Cesium.Math.toDegrees(Math.atan2(deltaHeight, horizontalDistance));
+      } else {
+        device.orientation.pitch = 0;
+      }
+
+      // 滚转角设为0（保持水平）
+      device.orientation.roll = 0;
+    }
+
+    // 根据进度插值计算位置
+    function interpolatePosition(progress) {
+      if (currentRouteWaypoints.length < 2) return null;
+
+      // 找到当前所在的航段
+      const totalSegments = currentRouteWaypoints.length - 1;
+      const segmentProgress = progress * totalSegments;
+      const segmentIndex = Math.floor(segmentProgress);
+      const segmentFraction = segmentProgress - segmentIndex;
+
+      // 确保索引在有效范围内
+      if (segmentIndex >= currentRouteWaypoints.length - 1) {
+        const lastPoint = currentRouteWaypoints[currentRouteWaypoints.length - 1];
+        return {
+          longitude: lastPoint.longitude,
+          latitude: lastPoint.latitude,
+          height: lastPoint.height || 0
+        };
+      }
+
+      // 获取当前航段的起点和终点
+      const startPoint = currentRouteWaypoints[segmentIndex];
+      const endPoint = currentRouteWaypoints[segmentIndex + 1];
+
+      // 线性插值计算位置
+      const longitude = startPoint.longitude + (endPoint.longitude - startPoint.longitude) * segmentFraction;
+      const latitude = startPoint.latitude + (endPoint.latitude - startPoint.latitude) * segmentFraction;
+      const height = (startPoint.height || 0) + ((endPoint.height || 0) - (startPoint.height || 0)) * segmentFraction;
+
+      return {
+        longitude: longitude,
+        latitude: latitude,
+        height: height
+      };
+    }
+
+    // 更新设备方向（根据移动方向计算）- 修复版本
+    function updateDeviceOrientation(device, currentPosition) {
+      if (currentRouteWaypoints.length < 2) return;
+
+      // 计算下一个位置以确定方向
+      const nextProgress = Math.min(device.routeProgress + 0.01, 1);
+      const nextPosition = interpolatePosition(nextProgress);
+
+      if (nextPosition) {
+        // 使用Cesium的API计算两点间的航向角
+        const currentCartographic = Cesium.Cartographic.fromDegrees(
+          currentPosition.longitude,
+          currentPosition.latitude,
+          currentPosition.height
+        );
+        const nextCartographic = Cesium.Cartographic.fromDegrees(
+          nextPosition.longitude,
+          nextPosition.latitude,
+          nextPosition.height
+        );
+
+        // 计算航向角（使用Cesium的API）
+        const ellipsoidGeodesic = new Cesium.EllipsoidGeodesic(
+          currentCartographic,
+          nextCartographic
+        );
+
+        // 获取起始点的航向（弧度）
+        const headingRadians = ellipsoidGeodesic.startHeading;
+        // 修正航向，使飞机头部指向运动方向
+        device.orientation.heading = Cesium.Math.toDegrees(headingRadians) - 90;
+
+        // 更精确地计算俯仰角（基于高度变化和实际距离）
+        const deltaHeight = nextPosition.height - currentPosition.height;
+
+        // 计算水平距离（使用球面距离计算）
+        const horizontalDistance = ellipsoidGeodesic.surfaceDistance;
+
+        if (horizontalDistance > 0) {
+          // 俯仰角 = arctan(高度差 / 水平距离)
+          device.orientation.pitch = Cesium.Math.toDegrees(Math.atan2(deltaHeight, horizontalDistance));
+        } else {
+          device.orientation.pitch = 0;
+        }
+
+        // 滚转角计算（基于转弯半径）
+        if (device.routeProgress > 0.02) {
+          const prevProgress = Math.max(device.routeProgress - 0.02, 0);
+          const prevPosition = interpolatePosition(prevProgress);
+
+          if (prevPosition) {
+            // 计算前一个航向
+            const prevCartographic = Cesium.Cartographic.fromDegrees(
+              prevPosition.longitude,
+              prevPosition.latitude,
+              prevPosition.height
+            );
+            const prevToCurrentGeodesic = new Cesium.EllipsoidGeodesic(
+              prevCartographic,
+              currentCartographic
+            );
+            const prevHeading = prevToCurrentGeodesic.startHeading;
+
+            // 计算当前航向
+            const currentToNextGeodesic = new Cesium.EllipsoidGeodesic(
+              currentCartographic,
+              nextCartographic
+            );
+            const currentHeading = currentToNextGeodesic.startHeading;
+
+            // 计算航向变化
+            let headingDiff = currentHeading - prevHeading;
+
+            // 确保角度在 [-π, π] 范围内
+            while (headingDiff > Math.PI) headingDiff -= 2 * Math.PI;
+            while (headingDiff < -Math.PI) headingDiff += 2 * Math.PI;
+
+            // 根据航向变化率设置滚转角（最大滚转角±30度）
+            const turnRate = headingDiff * 10; // 调整系数以获得合适的滚转角
+            device.orientation.roll = Cesium.Math.toDegrees(
+              Math.max(Math.min(turnRate, Cesium.Math.toRadians(30)), Cesium.Math.toRadians(-30))
+            );
+          }
+        } else {
+          device.orientation.roll = 0;
+        }
+      }
+    }
+
+    // ==================== 事件绑定 ====================
+
+    // 绑定事件监听器
+    function bindEventListeners() {
+      // 安全地绑定事件监听器，检查元素是否存在
+      const elements = [
+        { id: 'checkCesiumVersion', event: 'click', handler: checkCesiumVersion },
+        // 航线相关事件
+        { id: 'loadRouteFromAPI', event: 'click', handler: loadRouteFromAPI },
+
+        { id: 'clearRoutes', event: 'click', handler: clearRoutes },
+
+        // 设备管理面板事件
+
+        // 无人机选择面板事件
+        { id: 'subscribeDroneSelection', event: 'click', handler: subscribeSelectedDrones },
+
+      ];
+
+      elements.forEach(item => {
+        const element = document.getElementById(item.id);
+        if (element) {
+          element.addEventListener(item.event, item.handler);
+        }
+      });
+
+    }
+
+    // 页面加载完成后初始化
+    // 页面加载完成后初始化
+    window.onload = function() {
+      console.log('页面加载完成，开始初始化...');
+      // 禁用Cesium Ion相关功能，避免401错误
+      Cesium.Ion.defaultAccessToken = '';
+      Cesium.Ion.defaultServer = null;
+      Cesium.Ion.dropAssetFromCache = true;
+      initializeCesium();
+      loadDeviceListForSelection();
+    };
+
+    // 页面关闭时清理资源
+    window.onbeforeunload = function() {
+      // 清理所有设备的定时器
+      Object.values(devices).forEach(device => {
+        if (device.movementInterval) {
+          clearInterval(device.movementInterval);
+        }
+        if (device.routeMovementInterval) {
+          clearInterval(device.routeMovementInterval);
+        }
+      });
+
+      // 关闭WebSocket连接
+      if (websocket) {
+        websocket.close();
+      }
+    };
+  </script>
+</body>
+</html>
